@@ -15,7 +15,7 @@ Steps
   6. Difficulty = rank by TMDB vote count among playable films (Easy = best known).
   7. daily.json: 5 films a day (Easy to Impossible), past days kept, the year ahead filled in.
 
-Quota: about 2 YouTube units per 50 clips (well under the free 10,000 a day); TMDB has no daily cap.
+Quota: about 1 YouTube unit per 50 clips read or checked; a build stops reading playlists at 7,500 units (free limit 10,000 a day).
 Run: TMDB_KEY=... YT_KEY=... python3 tools/build.py
 """
 import datetime as dt
@@ -77,8 +77,14 @@ def tmdb(path, **params):
     return get('https://api.themoviedb.org/3' + path + '?' + urllib.parse.urlencode(params), headers)
 
 
+QUOTA = {'used': 0}
+YT_BUDGET = 7500          # free quota is 10,000 units a day; leave room for the clip checks
+CACHE = os.path.join(ROOT, 'tools', 'clips-cache.json')
+
+
 def yt(path, **params):
     params['key'] = YT_KEY
+    QUOTA['used'] += 1
     return get('https://www.googleapis.com/youtube/v3/' + path + '?' + urllib.parse.urlencode(params))
 
 
@@ -112,27 +118,66 @@ def iso_secs(d):
     return dd * 86400 + h * 3600 + mi * 60 + s
 
 
-def movieclips_uploads():
-    ch = yt('channels', part='contentDetails', forHandle=MOVIECLIPS_HANDLE).get('items') or \
-        yt('channels', part='contentDetails', id=MOVIECLIPS_ID).get('items')
-    uploads = ch[0]['contentDetails']['relatedPlaylists']['uploads']
-    out, token = [], None
+def playlist_items(pid, out, limit=None):
+    token, n = None, 0
     while True:
-        p = dict(part='snippet', playlistId=uploads, maxResults=50)
+        p = dict(part='snippet', playlistId=pid, maxResults=50)
         if token:
             p['pageToken'] = token
-        d = yt('playlistItems', **p)
+        try:
+            d = yt('playlistItems', **p)
+        except SystemExit as e:  # a deleted or private playlist: skip it
+            print(f'  skipped playlist {pid}: {e}')
+            return n
         for it in d.get('items', []):
             sn = it['snippet']
             vid = sn.get('resourceId', {}).get('videoId')
             if vid:
-                out.append((vid, sn.get('title', '')))
+                out[vid] = sn.get('title', '')
+                n += 1
         token = d.get('nextPageToken')
-        print(f'\r  Movieclips uploads read: {len(out)}', end='', flush=True)
+        if not token or (limit and QUOTA['used'] >= limit):
+            return n
+
+
+def movieclips_uploads():
+    """Every Movieclips clip we can reach. YouTube lists only the newest 20,000 uploads of a channel,
+    so older clips come from the channel's playlists. Clips found are cached (tools/clips-cache.json),
+    so each weekly build adds what the quota allowed and the pool keeps growing."""
+    try:
+        cache = json.load(open(CACHE))
+    except (OSError, ValueError):
+        cache = {}
+    clips, done = cache.get('clips', {}), cache.get('playlists', {})
+    ch = yt('channels', part='contentDetails', forHandle=MOVIECLIPS_HANDLE).get('items') or \
+        yt('channels', part='contentDetails', id=MOVIECLIPS_ID).get('items')
+    uploads = ch[0]['contentDetails']['relatedPlaylists']['uploads']
+    before = len(clips)
+    playlist_items(uploads, clips)
+    print(f'  newest uploads read, {len(clips)} clips known')
+    pls, token = [], None
+    while True:
+        p = dict(part='contentDetails', channelId=ch[0]['id'], maxResults=50)
+        if token:
+            p['pageToken'] = token
+        d = yt('playlists', **p)
+        pls += [(x['id'], x['contentDetails'].get('itemCount', 0)) for x in d.get('items', [])]
+        token = d.get('nextPageToken')
         if not token:
             break
-    print()
-    return out
+    todo = [(i, c) for i, c in pls if done.get(i) != c]
+    print(f'  {len(pls)} playlists, {len(todo)} new or changed')
+    for k, (pid, count) in enumerate(todo):
+        if QUOTA['used'] >= YT_BUDGET:
+            print(f'  quota budget reached; {len(todo) - k} playlists left for the next build')
+            break
+        playlist_items(pid, clips, YT_BUDGET)
+        done[pid] = count
+        if k % 50 == 0:
+            print(f'  playlists read: {k + 1}/{len(todo)}, {len(clips)} clips known, quota used {QUOTA["used"]}')
+    json.dump({'clips': clips, 'playlists': done}, open(CACHE, 'w'), separators=(',', ':'))
+    print(f'  {len(clips)} clips known ({len(clips) - before} new this build)')
+    return list(clips.items())
 
 
 def check_videos(ids):
