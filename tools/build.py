@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Builds Frame's film list (movies.json) and the Daily 5 schedule (daily.json).
+
+Needs two free keys as environment variables:
+  TMDB_KEY  TMDB API key (v3 key or v4 read token): themoviedb.org > Settings > API
+  YT_KEY    YouTube Data API v3 key: Google Cloud Console > APIs > Credentials
+
+Steps
+  1. Read every upload of the Movieclips YouTube channel and parse the film and year from each title.
+  2. Ask TMDB for English-language films with enough votes to be known (most voted first).
+  3. Match clips to films by title + year.
+  4. Check each clip with the YouTube API: public, embeddable, not age-restricted, not blocked in Finland,
+     long enough for a 10-second slice. Films without a working clip are dropped.
+  5. Take textless stills (TMDB backdrops with no language) for the frame rounds; at least 5 per film.
+  6. Difficulty = rank by TMDB vote count among playable films (Easy = best known).
+  7. daily.json: 5 films a day (Easy to Impossible), past days kept, the year ahead filled in.
+
+Quota: about 2 YouTube units per 50 clips (well under the free 10,000 a day); TMDB has no daily cap.
+Run: TMDB_KEY=... YT_KEY=... python3 tools/build.py
+"""
+import datetime as dt
+import hashlib
+import json
+import os
+import random
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TMDB_KEY = os.environ.get('TMDB_KEY', '').strip()
+YT_KEY = os.environ.get('YT_KEY', '').strip()
+MOVIECLIPS_HANDLE = '@MOVIECLIPS'
+MOVIECLIPS_ID = 'UC3gNmTGu-TTbFPpfSs5kNkg'
+MIN_VOTES_PLAY = 300      # a film must be this well known to be asked
+MIN_VOTES_NAMES = 80      # smaller films still appear in the guess list, so the list gives nothing away
+MAX_PAGES = 500           # TMDB discover stops at page 500 (10,000 films)
+MIN_STILLS = 5
+MIN_CLIP_S = 30
+CLIPS_PER_FILM = 4
+REGION = 'FI'
+LEVELS = ['easy', 'medium', 'hard', 'expert', 'impossible']
+# share of the playable pool per level, best known first
+SPLIT = [.12, .18, .25, .25, .20]
+
+
+def get(url, headers=None, tries=5):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers=headers or {})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            body = e.read().decode('utf-8', 'replace')[:300]
+            if e.code in (429, 500, 502, 503, 504) and i < tries - 1:
+                time.sleep(2 ** i)
+                continue
+            raise SystemExit(f'HTTP {e.code} for {url.split("?")[0]}: {body}')
+        except (urllib.error.URLError, TimeoutError):
+            if i < tries - 1:
+                time.sleep(2 ** i)
+                continue
+            raise
+
+
+def tmdb(path, **params):
+    headers = {'accept': 'application/json'}
+    if len(TMDB_KEY) > 60:  # v4 read access token
+        headers['Authorization'] = 'Bearer ' + TMDB_KEY
+    else:
+        params['api_key'] = TMDB_KEY
+    return get('https://api.themoviedb.org/3' + path + '?' + urllib.parse.urlencode(params), headers)
+
+
+def yt(path, **params):
+    params['key'] = YT_KEY
+    return get('https://www.googleapis.com/youtube/v3/' + path + '?' + urllib.parse.urlencode(params))
+
+
+def norm(s):
+    s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+    s = s.replace('&', ' and ')
+    s = re.sub(r"['’`]", '', s)
+    s = re.sub(r'[^a-z0-9]+', ' ', s).strip()
+    s = re.sub(r'^(the|a|an) ', '', s)
+    return s
+
+
+# "The Dark Knight (2008) - Interrogation Scene (5/10) | Movieclips"
+RE_NEW = re.compile(r'^(?P<t>.+?) \((?P<y>\d{4})\) - (?P<s>.+?)(?: \(\d+/\d+\))?\s*\|\s*Movieclips', re.I)
+# older style: "The Dark Knight (5/10) Movie CLIP - Interrogation (2008) HD"
+RE_OLD = re.compile(r'^(?P<t>.+?) \(\d+/\d+\) Movie CLIP - (?P<s>.+?) \((?P<y>\d{4})\)', re.I)
+
+
+def parse_clip(title):
+    m = RE_NEW.match(title) or RE_OLD.match(title)
+    if not m:
+        return None
+    return norm(m.group('t')), int(m.group('y')), m.group('s').strip()
+
+
+def iso_secs(d):
+    m = re.match(r'P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?', d or '')
+    if not m:
+        return 0
+    dd, h, mi, s = (int(x or 0) for x in m.groups())
+    return dd * 86400 + h * 3600 + mi * 60 + s
+
+
+def movieclips_uploads():
+    ch = yt('channels', part='contentDetails', forHandle=MOVIECLIPS_HANDLE).get('items') or \
+        yt('channels', part='contentDetails', id=MOVIECLIPS_ID).get('items')
+    uploads = ch[0]['contentDetails']['relatedPlaylists']['uploads']
+    out, token = [], None
+    while True:
+        p = dict(part='snippet', playlistId=uploads, maxResults=50)
+        if token:
+            p['pageToken'] = token
+        d = yt('playlistItems', **p)
+        for it in d.get('items', []):
+            sn = it['snippet']
+            vid = sn.get('resourceId', {}).get('videoId')
+            if vid:
+                out.append((vid, sn.get('title', '')))
+        token = d.get('nextPageToken')
+        print(f'\r  Movieclips uploads read: {len(out)}', end='', flush=True)
+        if not token:
+            break
+    print()
+    return out
+
+
+def check_videos(ids):
+    ok = {}
+    for i in range(0, len(ids), 50):
+        d = yt('videos', part='status,contentDetails', id=','.join(ids[i:i + 50]))
+        for v in d.get('items', []):
+            st, cd = v.get('status', {}), v.get('contentDetails', {})
+            rr = cd.get('regionRestriction', {})
+            if not st.get('embeddable') or st.get('privacyStatus') != 'public':
+                continue
+            if cd.get('contentRating', {}).get('ytRating') == 'ytAgeRestricted':
+                continue
+            if REGION in rr.get('blocked', []) or ('allowed' in rr and REGION not in rr['allowed']):
+                continue
+            secs = iso_secs(cd.get('duration'))
+            if secs >= MIN_CLIP_S:
+                ok[v['id']] = secs
+        print(f'\r  clips checked: {min(i + 50, len(ids))}/{len(ids)}', end='', flush=True)
+    print()
+    return ok
+
+
+def english_films():
+    films, page, total = [], 1, 1
+    while page <= min(total, MAX_PAGES):
+        d = tmdb('/discover/movie', with_original_language='en', sort_by='vote_count.desc',
+                 **{'vote_count.gte': MIN_VOTES_NAMES}, include_adult='false', page=page, language='en-US')
+        total = d.get('total_pages', 1)
+        for f in d.get('results', []):
+            y = (f.get('release_date') or '')[:4]
+            if f.get('title') and y.isdigit():
+                films.append(dict(id=f['id'], t=f['title'], y=int(y), g=f.get('genre_ids', []),
+                                  v=f.get('vote_count', 0), p=f.get('poster_path') or ''))
+        print(f'\r  TMDB films read: {len(films)}', end='', flush=True)
+        page += 1
+    print()
+    return films
+
+
+def stills(fid):
+    d = tmdb(f'/movie/{fid}/images', include_image_language='null')
+    bs = [b for b in d.get('backdrops', []) if not b.get('iso_639_1') and b.get('width', 0) >= 1280]
+    # best rated first, but stable, so a rebuild keeps the same frames
+    bs.sort(key=lambda b: (-b.get('vote_count', 0), -b.get('vote_average', 0), b['file_path']))
+    return [b['file_path'] for b in bs[:8]]
+
+
+def build_daily(films, path):
+    by_lvl = {l: [f['id'] for f in films if f['lvl'] == l] for l in LEVELS}
+    ids = {f['id'] for f in films}
+    old = {}
+    try:
+        old = json.load(open(path))
+    except (OSError, ValueError):
+        pass
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=2))).date()
+    start = dt.date.fromisoformat(old['start']) if old.get('start') else today
+    days = old.get('days', [])
+    keep_upto = (today - start).days + 2  # today and tomorrow never change
+    days = [d for d in days[:max(0, keep_upto)]]
+    # replace any film that dropped out of the list (clip removed, etc.) in kept days
+    rnd = random.Random(int(hashlib.sha1(start.isoformat().encode()).hexdigest()[:8], 16) + len(days))
+    recent = [i for d in days[-120:] for i in d]
+    for d in days:
+        for k, fid in enumerate(d):
+            if fid not in ids:
+                d[k] = rnd.choice(by_lvl[LEVELS[k]])
+    while len(days) < keep_upto + 365:
+        day = []
+        for l in LEVELS:
+            pool = [i for i in by_lvl[l] if i not in recent[-600:] and i not in day] or by_lvl[l]
+            pick = rnd.choice(pool)
+            day.append(pick)
+            recent.append(pick)
+        days.append(day)
+    json.dump({'start': start.isoformat(), 'days': days}, open(path, 'w'), separators=(',', ':'))
+    print(f'  daily.json: {len(days)} days from {start}')
+
+
+def main():
+    if not TMDB_KEY or not YT_KEY:
+        sys.exit('Set TMDB_KEY and YT_KEY (see the top of this file).')
+    print('1/5 Movieclips clips')
+    clips = {}
+    for vid, title in movieclips_uploads():
+        p = parse_clip(title)
+        if p:
+            clips.setdefault((p[0], p[1]), []).append(vid)
+    print(f'  {sum(map(len, clips.values()))} clips for {len(clips)} films')
+
+    print('2/5 TMDB English films')
+    films = english_films()
+    names = [[f['t'], f['y']] for f in films]
+
+    print('3/5 matching')
+    matched = []
+    for f in films:
+        if f['v'] < MIN_VOTES_PLAY:
+            continue
+        n = norm(f['t'])
+        vids = clips.get((n, f['y'])) or clips.get((n, f['y'] - 1)) or clips.get((n, f['y'] + 1))
+        if vids:
+            f['vids'] = vids
+            matched.append(f)
+    print(f'  {len(matched)} films have Movieclips scenes')
+
+    print('4/5 checking clips (embeddable, not blocked in Finland)')
+    ok = check_videos(sorted({v for f in matched for v in f['vids']}))
+    for f in matched:
+        f['c'] = [[v, ok[v]] for v in f['vids'] if v in ok][:CLIPS_PER_FILM]
+    matched = [f for f in matched if f['c']]
+    print(f'  {len(matched)} films have a working clip')
+
+    print('5/5 stills')
+    with ThreadPoolExecutor(8) as ex:
+        for f, s in zip(matched, ex.map(lambda f: stills(f['id']), matched)):
+            f['f'] = s
+    playable = [f for f in matched if len(f['f']) >= MIN_STILLS]
+    print(f'  {len(playable)} films have {MIN_STILLS}+ textless stills')
+
+    playable.sort(key=lambda f: (-f['v'], f['id']))
+    n, edges, acc = len(playable), [], 0
+    for s in SPLIT:
+        acc += s
+        edges.append(round(acc * n))
+    for i, f in enumerate(playable):
+        f['lvl'] = LEVELS[next(k for k, e in enumerate(edges) if i < e)]
+
+    gl = tmdb('/genre/movie/list', language='en-US').get('genres', [])
+    genres = {str(g['id']): g['name'] for g in gl if g['name'] != 'TV Movie'}
+    out = {
+        'v': 1,
+        'built': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
+        'genres': genres,
+        'levels': LEVELS,
+        # [id, title, year, level index, genre ids, poster, stills, [[clip id, seconds], ...]]
+        'films': [[f['id'], f['t'], f['y'], LEVELS.index(f['lvl']), f['g'], f['p'], f['f'], f['c']] for f in playable],
+        'names': names,
+    }
+    json.dump(out, open(os.path.join(ROOT, 'movies.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    print(f'movies.json: {len(playable)} playable films, {len(names)} names')
+    build_daily(playable, os.path.join(ROOT, 'daily.json'))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://image.tmdb.org https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0b0f1e">
+<link rel="icon" href="icons/favicon.ico" sizes="48x48">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta property="og:image" content="https://vkrtti.github.io/frame/icons/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Frame logo: the word frame over a bar of three steps">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Frame — name the film from one frame">
+<meta property="og:description" content="One still, then four, then a 10-second clip. Daily 5, runs, Unlimited and genre games.">
+<meta property="og:type" content="website">
+<title>Frame — film guessing game</title>
+<meta name="description" content="Name the film from a single frame. Then four frames, then a 10-second clip. Daily 5, Unlimited and genre games.">
+<link rel="preload" href="fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Poppins is served from this site (SIL Open Font License), so no visitor data goes to Google */
+@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/poppins-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;font-style:normal;font-weight:400;font-display:swap;src:url(fonts/poppins-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Poppins;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/poppins-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/poppins-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Poppins;font-style:normal;font-weight:800;font-display:swap;src:url(fonts/poppins-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* cinema at night: deep navy, warm gold, white text */
+:root{--bg:#0b0f1e;--bg2:#070a14;--panel:#262d47;--deep:#131829;--line:rgba(255,255,255,.09);--ink:#ffffff;--dim:#aeb3c6;--acc:#f6b400;--acc2:#ffc72c;--on:#0b0f1e;--bad:#f3727f;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--bg2)}
+body{margin:0;min-height:100vh;background:radial-gradient(1100px 700px at 70% -15%,rgba(246,180,0,.13) 0,var(--bg) 55%,var(--bg2) 100%) no-repeat,var(--bg2);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--acc2);outline-offset:3px;border-radius:8px}
+.hide{display:none!important}
+.tnum{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(11,15,30,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.topbar.scrolled{border-bottom-color:var(--line)}
+[id]{scroll-margin-top:96px}
+header{display:flex;align-items:center;gap:16px;padding:14px 0}
+.logo{--s:21px;display:flex;flex-direction:column;gap:calc(var(--s)*.5);flex:none;color:inherit;text-decoration:none;border-radius:8px;padding:2px}.logo:hover{opacity:.85}
+/* the logo: the word frame over a bar of three steps (one frame, four frames, the clip).
+   In the header the bar is live: steps light up as the round opens, in the round's difficulty colour */
+.wm{display:block;height:var(--s);width:auto;fill:currentColor}
+.fbar{display:flex;gap:calc(var(--s)/6);height:calc(var(--s)/3)}
+.fbar i{flex:1;border-radius:99px;background:#2c3350;transition:background-color .4s}
+.fbar i.on{background:var(--lc,var(--acc))}
+nav{margin:0 auto;display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,0.04)}
+nav a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:7px 16px;border-radius:999px;display:flex;align-items:center;gap:8px}
+nav a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+nav a:hover{background:rgba(255,255,255,.08)}
+.streak{flex:none;font-size:14px;font-weight:600;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,0.048);border:1px solid var(--line)}
+.streak b{color:var(--acc2)}
+.hstats{display:flex;gap:8px;flex:none}
+@media(max-width:720px){nav{display:none}.hstats{margin-left:auto}}
+
+/* home */
+.hero{position:relative;padding:28px 0 40px}
+.htop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center;margin:0 0 28px}
+.hero p{color:var(--dim);max-width:460px;margin:0 0 28px;text-wrap:pretty}
+.hero .lead{color:var(--ink);font-size:18px;margin:0 0 22px}
+.hide-vis{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.unl.card{margin:0;padding:24px;border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.031);max-width:none;display:flex;flex-direction:column}
+.unl.card .dnote{flex:1}
+.unl.card>.modes{margin:0;align-items:center}.modes.cta .ghost{margin:0 0 0 18px}
+.split{display:inline-flex;align-items:stretch;border-radius:12px;overflow:hidden;background:var(--acc);color:var(--on);font-weight:600;box-shadow:0 10px 24px -10px rgba(246,180,0,.55);min-height:52px}
+.split span{padding:0 22px;display:flex;align-items:center}
+.split em{font-style:normal;display:flex;align-items:center;padding:0 16px;background:var(--acc2);font-size:18px}
+.split:hover em{background:#ffd75e}
+.split:disabled{opacity:.6;cursor:wait}
+#playDaily.done{background:rgba(255,255,255,.06);color:var(--ink);box-shadow:none;cursor:default;opacity:1;border:1px solid var(--line)}#playDaily.done em{display:none}
+.diffs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.diffs button{min-height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim)}
+.diffs button:hover{color:var(--ink)}
+.diffs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.dnote{font-size:14px;color:var(--dim);margin:0 0 22px!important;min-height:22px}
+.cdiff .diffs{margin-bottom:0}.cdiff .dnote{margin:0!important}
+.modes{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:0 0 14px}
+.unl{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);max-width:560px}
+.unlh{font-weight:600;color:var(--ink)!important;margin:0 0 10px!important}
+.btn.alt{min-height:52px;padding:0 22px;font-size:16px;border-color:var(--acc);color:var(--ink)}
+.ghost.inl{margin:0 0 0 4px}
+.ghost{display:inline-block;margin:12px 0 0 18px;color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35)}
+.art{--s:clamp(64px,9vw,118px);position:relative;margin:0;justify-self:start;display:flex;flex-direction:column;gap:calc(var(--s)*.5);color:var(--ink)}
+.art .wm{height:var(--s)}
+.art .fbar{height:calc(var(--s)/3)}
+/* one loop of the game: frame, four frames, clip, through Easy to Impossible */
+.art .fbar i{animation:step 15s infinite}
+.art .fbar i:nth-child(2){animation-name:step2}.art .fbar i:nth-child(3){animation-name:step3}
+@keyframes step{0%,100%{background:#1DB954}20%{background:#f5c542}40%{background:#ff8a3d}60%{background:#f3727f}80%{background:#b98cff}}
+@keyframes step2{0%,6%{background:#2c3350}7%,19%{background:#1DB954}20%,26%{background:#2c3350}27%,39%{background:#f5c542}40%,46%{background:#2c3350}47%,59%{background:#ff8a3d}60%,66%{background:#2c3350}67%,79%{background:#f3727f}80%,86%{background:#2c3350}87%,99%{background:#b98cff}100%{background:#2c3350}}
+@keyframes step3{0%,12%{background:#2c3350}13%,19%{background:#1DB954}20%,32%{background:#2c3350}33%,39%{background:#f5c542}40%,52%{background:#2c3350}53%,59%{background:#ff8a3d}60%,72%{background:#2c3350}73%,79%{background:#f3727f}80%,92%{background:#2c3350}93%,99%{background:#b98cff}100%{background:#2c3350}}
+#msg{min-height:24px;margin-top:16px;font-size:14px;color:var(--dim)}
+#msg.err{color:var(--bad)}
+.busy{position:relative;cursor:progress!important;opacity:1!important}
+.busy .spin{display:inline-block;position:relative;width:26px;height:8px;margin-right:10px;border-radius:99px;overflow:hidden;background:color-mix(in srgb,currentColor 28%,transparent);vertical-align:1px;flex:none}
+.busy .spin::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;border-radius:inherit;background:currentColor;animation:spin 1s cubic-bezier(.4,0,.2,1) infinite alternate}
+@keyframes spin{from{transform:translateX(0)}to{transform:translateX(122%)}}
+@media(max-width:820px){.htop,.mcards{grid-template-columns:1fr}.art{--s:min(76px,17vw)}.hero{padding-top:18px}}
+
+/* game */
+.game{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,0.031);position:relative;z-index:2;margin:10px 0 40px}
+.game>div{padding:30px}
+.game>div+div{border-left:1px solid var(--line)}
+.stage{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
+.run{font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.dtag{font-weight:700}.dtag.d-easy{color:#1DB954}.dtag.d-medium{color:#f5c542}.dtag.d-hard{color:#ff8a3d}.dtag.d-expert{color:#f3727f}.dtag.d-impossible{color:#b98cff}
+/* the screen: one still, a 2x2 grid of stills, or the clip */
+.screen{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--deep);box-shadow:0 20px 40px -18px #000,inset 0 0 0 1px var(--line)}
+.screen img{display:block;width:100%;height:100%;object-fit:cover;background:var(--deep)}
+.screen .one,.screen .four,.screen .clip{position:absolute;inset:0}
+.screen .four{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;background:var(--bg2)}
+.screen .four img{cursor:zoom-in}
+.screen .four img.big{position:absolute;inset:0;z-index:2;cursor:zoom-out}
+/* the YouTube player is scaled up inside the screen so its title bar and logo fall outside it;
+   a cover on top takes every click, so nothing of YouTube's own (title, links) can be seen or opened */
+.clip{background:#000}
+.clip .yt{position:absolute;left:-18%;top:-18%;width:136%;height:136%;pointer-events:none}
+.clip .yt iframe{width:100%;height:100%;border:0}
+.cover{position:absolute;inset:0;display:grid;place-items:center;background:#000;transition:background-color .25s}
+.cover.playing{background:transparent}
+.cover.playing .pb{opacity:0}
+.cover.paused{background:#000}
+.pb{display:flex;align-items:center;gap:10px;padding:0 22px 0 12px;min-height:56px;border-radius:999px;background:var(--acc);color:var(--on);font-weight:600;box-shadow:0 8px 20px -6px rgba(246,180,0,.6);transition:opacity .2s}
+.pb i{width:34px;height:34px;border-radius:50%;background:var(--on);display:grid;place-items:center}
+.pb svg{width:14px;height:14px;fill:var(--acc);margin-left:2px}
+.cbar{position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--acc)}
+.cnote{position:absolute;left:0;right:0;bottom:12px;font-size:13px;color:var(--dim)}
+.len{font-weight:800;font-size:40px;line-height:1}
+.len small{display:block;font-weight:500;font-size:14px;color:var(--dim);margin-top:6px}
+/* the three steps, like Tenth's timeline: one dot per step */
+.track{width:100%;max-width:380px}
+.lad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lad button{min-height:40px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim);display:flex;align-items:center;justify-content:center;gap:7px}
+.lad button::before{content:"";width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);flex:none}
+.lad button:disabled{opacity:.45;cursor:default}
+.lad button.miss::before{background:var(--bad)}.lad button.skip::before{background:var(--dim)}.lad button.win::before{background:var(--acc)}
+.lad button.cur::before{background:var(--acc);box-shadow:0 0 0 3px rgba(246,180,0,.25)}
+.lad button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+.pool{font-size:13px;color:var(--dim)}
+.pool a{color:var(--ink)}
+.vol{display:flex;align-items:center;gap:10px;color:var(--dim);width:100%;max-width:240px}
+.vol svg{width:20px;height:20px;fill:currentColor;flex:none}
+.vol input{flex:1;height:44px;accent-color:var(--acc);cursor:pointer;background:none}
+.steps{grid-column:1/-1;list-style:none;margin:0;padding:16px 20px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;border-bottom:1px solid var(--line)}
+.steps li{--c:var(--dim);display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 8px;border-radius:999px;font-size:14px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid transparent;opacity:.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps li.d-easy{--c:#1DB954}.steps li.d-medium{--c:#f5c542}.steps li.d-hard{--c:#ff8a3d}.steps li.d-expert{--c:#f3727f}.steps li.d-impossible{--c:#b98cff}
+.steps li.now{opacity:1;background:var(--c);color:#000;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.steps li.won,.steps li.lost{opacity:.9;border-color:color-mix(in srgb,var(--c) 40%,transparent)}
+.steps li .mk{font-size:12px}.steps li .sh{display:none}
+.steps li.now.go{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@media(max-width:600px){.steps{padding:12px;gap:5px}.steps li{font-size:12px;padding:0 4px;min-height:34px}.steps li .lb{display:none}.steps li .sh{display:inline}}
+.play .qh{font-weight:600;font-size:20px;margin:0 0 14px;line-height:1.3}
+.guesses{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:6px}
+.guesses li{min-height:40px;padding:7px 12px;border-radius:10px;background:rgba(255,255,255,0.042);font-size:14px;display:flex;gap:10px;align-items:center;border:1px solid transparent}
+.guesses li.slot{background:none;border:1px dashed var(--line);color:var(--dim)}
+.guesses .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:rgba(255,255,255,0.06);flex:none}
+.guesses .miss .n{background:var(--bad);color:var(--on)}.guesses .skip .n{background:var(--panel)}
+.guesses .part .n{background:none;box-shadow:inset 0 0 0 2px var(--acc2)}
+.guesses .win{background:rgba(246,180,0,.13);border-color:var(--acc)}.guesses .win .n{background:var(--acc);color:var(--on)}
+.guesses .tag{flex:none;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(245,197,66,.16);color:#f5c542}
+.guesses .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.land{animation:land .28s ease-out}
+@keyframes land{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.shake{animation:shake .36s ease-in-out}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes pop{40%{transform:scale(1.08)}}
+.screen.bad{animation:ringBad .6s ease-out}
+@keyframes ringBad{0%,30%{box-shadow:0 0 0 3px var(--bad),0 0 0 9px rgba(243,114,127,.25)}}
+.screen.win{animation:ringWin .9s ease-out}
+@keyframes ringWin{0%,40%{box-shadow:0 0 0 3px var(--acc),0 0 0 12px rgba(246,180,0,.25)}}
+.iris{animation:iris .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes iris{from{clip-path:inset(50% round 24%);opacity:0}to{clip-path:inset(0 round 14px);opacity:1}}
+.fadein{animation:fade .45s ease-out}
+@keyframes fade{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+.bump{display:inline-block;animation:bump .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{40%{transform:scale(1.5)}}
+.ac{position:relative}
+#guess{width:100%;font-size:16px;padding:14px 16px;border-radius:12px;border:1px solid #5d6482;background:var(--deep);min-height:52px}
+#guess::placeholder{color:#8a90a8}
+#sugs{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:50;background:#181d31;border:1px solid rgba(255,255,255,.16);border-radius:12px;max-height:min(360px,60vh);overflow:auto;overscroll-behavior:contain;display:none;box-shadow:0 -12px 48px -12px #000}
+#sugs div{padding:10px 16px;cursor:pointer;font-size:15px}
+#sugs div small{color:var(--dim)}
+#sugs div.hi,#sugs div:hover{background:rgba(255,255,255,.08)}
+.acts{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+.btn:hover{background:rgba(255,255,255,.12)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on);flex:1}
+.btn.pri:hover{background:var(--acc2)}
+.btn:disabled{opacity:.45;cursor:default}
+.reveal{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.reveal img{width:96px;height:144px;border-radius:12px;object-fit:cover;flex:none;background:var(--deep)}
+#verdict{font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+#verdict.win{color:var(--acc)}#verdict.lose{color:var(--bad)}
+#rTitle{font-weight:600;font-size:22px;line-height:1.2;display:block}
+#rYear{color:var(--dim)}
+#rSrc{display:block;color:var(--dim);font-size:14px;margin-top:2px}#rSrc:empty{display:none}
+.reveal a{font-size:14px;color:var(--ink)}
+.skip2{display:none}
+@media(max-width:820px){.skip2{display:block;margin:0 auto;min-width:180px}.skip2.off{display:none}.game{grid-template-columns:1fr}.game>div+div{border-left:0;border-top:1px solid var(--line)}.game>div{padding:18px}.len{font-size:32px}}
+
+/* summary */
+.summary{display:block;padding:34px 30px}
+.game.summary>div{padding:0}.game.summary>div+div{border-left:0}
+.sum-head{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.sum-head h1{font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px}
+.sum-head p{margin:0;color:var(--dim)}
+.sum-pts{text-align:right}
+.sum-pts b{display:block;font-weight:800;font-size:56px;line-height:1;color:var(--acc)}
+.sum-pts span{font-size:13px;color:var(--dim)}
+.game.summary>.sum-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;margin-bottom:22px}
+.sum-stats div{padding:14px 18px}.sum-stats div+div{border-left:1px solid var(--line)}
+.sum-stats b{display:block;font-weight:800;font-size:22px}.sum-stats span{font-size:13px;color:var(--dim)}
+.sum-list{list-style:none;margin:0 0 22px;padding:0;display:grid;gap:8px;max-height:460px;overflow:auto}
+.sum-list li{display:flex;align-items:center;gap:14px;padding:8px 14px 8px 8px;border-radius:12px;background:rgba(255,255,255,.04);animation:land .35s ease-out backwards}
+.sum-list img{width:40px;height:60px;border-radius:6px;object-fit:cover;flex:none;background:var(--deep)}
+.sum-list .s{flex:1;min-width:0}.sum-list .s b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum-list .s span{font-size:13px;color:var(--dim)}
+.sum-list .pts{font-weight:800;font-size:18px}.sum-list .win .pts{color:var(--acc)}.sum-list .lose .pts{color:var(--bad)}
+.sum-list li::before{content:"";width:4px;align-self:stretch;border-radius:2px;background:var(--bad);margin-right:-4px}
+.sum-list li.win::before{background:var(--acc)}
+.sum-acts{display:flex;gap:10px;flex-wrap:wrap}.sum-acts .btn{flex:1}
+@media(max-width:600px){.summary{padding:24px 18px}.sum-pts{text-align:left}.game.summary>.sum-stats{grid-template-columns:1fr}.sum-stats div+div{border-left:0;border-top:1px solid var(--line)}}
+
+/* categories */
+.panel{border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,0.031);overflow:hidden;margin-bottom:40px;scroll-margin-top:20px}
+.panel h2{font-weight:600;font-size:26px;margin:0;padding:26px 28px 4px}
+.panel>p{margin:0;padding:0 28px 20px;color:var(--dim);font-size:15px}
+.grp{display:grid;grid-template-columns:180px minmax(0,1fr);border-top:1px solid var(--line)}
+.grp h3{margin:0;padding:18px 28px;font-weight:600;font-size:14px;color:var(--dim);border-right:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 20px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;background:rgba(255,255,255,.06);border:1px solid transparent;display:flex;align-items:center;gap:8px}
+.chips button::before{content:"";width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3)}
+.chips button:hover{background:rgba(255,255,255,.12)}
+.chips button small{font-size:12px;color:var(--dim)}
+.chips button[aria-pressed=true]{background:rgba(246,180,0,.14);border-color:var(--acc)}
+.chips button[aria-pressed=true]::before{background:var(--acc)}
+.foot{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.foot>div{padding:20px 28px}
+.foot>div+div{border-left:1px solid var(--line)}
+.foot label{display:block;font-size:13px;color:var(--dim);margin-bottom:8px}
+.go{display:flex;flex-direction:column;justify-content:center;gap:8px}
+.go .btn.alt{align-self:stretch}
+.go .split{width:100%;justify-content:space-between}
+#pickHint{font-size:13px;color:var(--dim)}
+@media(max-width:820px){.grp{grid-template-columns:1fr}.grp h3{border-right:0;padding:16px 20px 0}.chips{padding:10px 16px 16px}.foot{grid-template-columns:1fr}.foot>div+div{border-left:0;border-top:1px solid var(--line)}.panel h2,.panel>p,.foot>div{padding-left:20px;padding-right:20px}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:24px}
+.stats>div{padding:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stats>div+div{border-left:1px solid var(--line)}
+.stats b{font-weight:800;font-size:34px;line-height:1.1}
+.stats span{font-size:13px;color:var(--dim)}
+.sfoot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 4px 40px;font-size:13px;color:var(--dim)}
+.sfoot a{color:var(--ink)}
+.sfoot button{text-decoration:underline;text-underline-offset:3px;color:var(--dim);font-size:13px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>div:nth-child(3){border-left:0}.stats>div:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:20px;text-align:center">Frame needs JavaScript to load films. Turn it on and reload.</p></noscript>
+
+<div class="topbar" id="topbar"><div class="wrap">
+<header>
+  <a class="logo" href="./" id="logoHome" aria-label="Frame, back to the main page"><svg class="wm" viewBox="0 0 WM_W 60" aria-hidden="true" focusable="false"><path d="WM_PATH"/></svg><span class="fbar" id="logoBar" aria-hidden="true"><i class="on"></i><i></i><i></i></span></a>
+  <nav aria-label="Sections"><a href="#top">Play</a><a href="#pick">Categories</a><a href="#stats">Stats</a></nav>
+  <div class="hstats"><div class="streak tnum hide" id="hPtsBox" aria-live="polite">Points <b id="hPts">0</b></div><div class="streak tnum">Streak <b id="hStreak">0</b></div></div>
+</header>
+</div></div>
+
+<main class="wrap" id="top">
+<section class="hero" id="home">
+  <div class="htop">
+    <h1 class="art"><span class="hide-vis">Frame: name the film from a single frame</span><svg class="wm" viewBox="0 0 WM_W 60" aria-hidden="true" focusable="false"><path d="WM_PATH"/></svg><span class="fbar" aria-hidden="true"><i></i><i></i><i></i></span></h1>
+    <div class="hdaily">
+      <p class="lead">One frame is all you get at first. Name the film, or skip to see four more frames, then a 10-second clip.</p>
+      <p class="unlh">Daily 5: the same five films for everyone today</p>
+      <p class="dnote" id="dailyNote">Easy → Impossible. New films every day at midnight, Helsinki time. One go per day.</p>
+      <div class="modes"><button class="split" id="playDaily"><span id="dailyBtn">Play today's 5</span><em aria-hidden="true">›</em></button></div>
+    </div>
+  </div>
+  <div class="mcards">
+    <div class="unl card">
+      <p class="unlh" id="runL">5-film run: five films, then your score</p>
+      <div class="diffs" id="runDiffs" role="group" aria-labelledby="runL">
+        <button data-d="ramp" aria-pressed="true">Increasing</button>
+        <button data-d="mixed" aria-pressed="false">Mixed</button>
+        <button data-d="easy" aria-pressed="false">Easy</button>
+        <button data-d="medium" aria-pressed="false">Medium</button>
+        <button data-d="hard" aria-pressed="false">Hard</button>
+        <button data-d="expert" aria-pressed="false">Expert</button>
+        <button data-d="impossible" aria-pressed="false">Impossible</button>
+      </div>
+      <p class="dnote"><span id="runNote"></span> Every film: 1 frame → 4 frames → 10 s clip.</p>
+      <div class="modes"><button class="btn alt" id="playRun">Start a 5-film run</button></div>
+    </div>
+    <div class="unl card">
+      <p class="unlh" id="unlL">Unlimited: endless films at the difficulty you pick</p>
+      <div class="diffs" id="unlDiffs" role="group" aria-labelledby="unlL">
+        <button data-d="mixed" aria-pressed="true">Mixed</button>
+        <button data-d="easy" aria-pressed="false">Easy</button>
+        <button data-d="medium" aria-pressed="false">Medium</button>
+        <button data-d="hard" aria-pressed="false">Hard</button>
+        <button data-d="expert" aria-pressed="false">Expert</button>
+        <button data-d="impossible" aria-pressed="false">Impossible</button>
+      </div>
+      <p class="dnote" id="unlNote"></p>
+      <div class="modes cta"><button class="btn alt" id="playEndless">Play unlimited</button><a class="ghost inl" href="#pick">Or pick categories</a></div>
+    </div>
+  </div>
+  <div id="msg" role="status"></div>
+</section>
+
+<section class="game hide" id="game">
+  <ol class="steps" id="steps" aria-label="Round progress"></ol>
+  <div class="stage">
+    <div class="run tnum" id="runInfo"></div>
+    <div class="screen" id="screen">
+      <div class="one" id="sOne"><img id="still0" alt="Frame 1 of the film"></div>
+      <div class="four hide" id="sFour"><img alt="Frame 2"><img alt="Frame 3"><img alt="Frame 4"><img alt="Frame 5"></div>
+      <div class="clip hide" id="sClip"><div class="yt"><div id="ytp"></div></div><div class="cover" id="cover"><button class="pb" id="clipPlay" type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></i><span id="clipPlayT">Play 10 s</span></button><span class="cnote" id="clipNote"></span><span class="cbar" id="cbar"></span></div></div>
+    </div>
+    <div class="len tnum" id="stageInfo">1 frame<small>Attempt 1 of 3</small></div>
+    <div class="track"><div class="lad" id="lad" role="group" aria-label="Look again"><button type="button" data-s="0">1 frame</button><button type="button" data-s="1">4 frames</button><button type="button" data-s="2">Clip</button></div></div>
+    <button class="btn skip2" id="skip2" type="button">Skip</button>
+    <label class="vol hide" id="volBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="hide">Volume</span><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></label>
+    <div class="pool"><span id="poolInfo"></span> · <a href="#" id="change">End game</a></div>
+  </div>
+  <div class="play">
+    <div id="result" class="hide" style="margin-bottom:18px" aria-live="polite">
+      <div class="reveal">
+        <img id="poster" alt="">
+        <div><p id="verdict"></p><b id="rTitle"></b><span id="rYear"></span><span id="rSrc"></span><a id="rLink" href="#" target="_blank" rel="noopener">Watch the scene on YouTube</a></div>
+      </div>
+      <div class="acts">
+        <button class="btn" id="full">Play the clip</button>
+        <button class="btn pri" id="next">Next film</button>
+      </div>
+    </div>
+    <div id="guessArea">
+      <h1 class="qh">What's the film?</h1>
+      <ul class="guesses" id="guesses" aria-label="Your attempts"></ul>
+      <div id="inputArea">
+      <div class="ac">
+        <label for="guess" class="hide">Film title</label>
+        <input id="guess" autocomplete="off" placeholder="Film title" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugs">
+        <div id="sugs" role="listbox" aria-label="Matching films"></div>
+      </div>
+      <div class="acts">
+        <button class="btn" id="skip">Skip</button>
+        <button class="btn" id="giveup">Give up</button>
+        <button class="btn pri" id="submit" disabled>Guess</button>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="game summary hide" id="summary" aria-live="polite">
+  <div class="sum-head">
+    <div><h1 id="sumTitle"></h1><p id="sumSub"></p></div>
+    <div class="sum-pts tnum"><b id="sumPts">0</b><span id="sumMax">points</span></div>
+  </div>
+  <div class="sum-stats tnum">
+    <div><b id="sumAvg">–</b><span>Average tries when right</span></div>
+    <div><b id="sumFast">–</b><span>Named from one frame</span></div>
+    <div><b id="sumBest">–</b><span id="sumBestL">Best score</span></div>
+  </div>
+  <ol class="sum-list" id="sumList" tabindex="0" aria-label="Films this game"></ol>
+  <div class="sum-acts">
+    <button class="btn" id="sumBack">Change categories</button>
+    <button class="btn pri" id="sumAgain">Play 5 more</button>
+  </div>
+</section>
+
+<section class="panel" id="pick">
+  <h2>Choose categories</h2>
+  <p>Pick one, or several to mix them, and play a 5-round game. In a category, difficulty is how well known a film is among that category's films.</p>
+  <div id="groups"></div>
+  <div class="foot">
+    <div class="cdiff"><label id="cdl">Difficulty</label>
+      <div class="diffs" id="catDiffs" role="group" aria-labelledby="cdl">
+        <button data-d="ramp" aria-pressed="false">Increasing</button>
+        <button data-d="mixed" aria-pressed="true">Mixed</button>
+        <button data-d="easy" aria-pressed="false">Easy</button>
+        <button data-d="medium" aria-pressed="false">Medium</button>
+        <button data-d="hard" aria-pressed="false">Hard</button>
+        <button data-d="expert" aria-pressed="false">Expert</button>
+        <button data-d="impossible" aria-pressed="false">Impossible</button>
+      </div></div>
+    <div class="go">
+      <button class="split" id="load"><span>Play 5 rounds</span><em aria-hidden="true">›</em></button>
+      <button class="btn alt" id="loadEndless">Play unlimited</button>
+      <span id="pickHint" aria-live="polite">Nothing selected yet</span>
+    </div>
+  </div>
+</section>
+
+<section class="panel stats tnum" id="stats" aria-label="Your stats">
+  <div><b id="sPlayed">0</b><span>Played</span></div>
+  <div><b id="sWin">0%</b><span>Won</span></div>
+  <div><b id="sStreak">0</b><span>Streak</span></div>
+  <div><b id="sBest">0</b><span>Best streak</span></div>
+</section>
+<div class="sfoot"><span>Film data and stills from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a>; clips from the Movieclips channel on YouTube. This product uses the TMDB API but is not endorsed or certified by TMDB. No cookies, no tracking: your stats stay in this browser. <a href="privacy.html">Privacy &amp; cookies</a></span><span><button id="resetStats">Reset stats</button> · <button id="wipe">Delete all saved data</button></span></div>
+</main>
+
+<script>
+const BUILD = 'BUILD_ID'
+try {
+  fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => {
+    const m = h.match(/const BUILD = '(\d+)'/)
+    if (m && m[1] > BUILD && sessionStorage.getItem('frame-reloaded') !== m[1]) { sessionStorage.setItem('frame-reloaded', m[1]); location.reload() }
+  }).catch(() => {})
+} catch {}
+{
+const $ = id => document.getElementById(id)
+const IMG = 'https://image.tmdb.org/t/p/'
+const LEVELS = ['easy', 'medium', 'hard', 'expert', 'impossible']
+const DIFFS = { ramp: { name: 'Increasing' }, mixed: { name: 'Mixed' }, easy: { name: 'Easy' }, medium: { name: 'Medium' }, hard: { name: 'Hard' }, expert: { name: 'Expert' }, impossible: { name: 'Impossible' } }
+const SHORT = { easy: 'E', medium: 'M', hard: 'H', expert: 'X', impossible: 'I' }
+const LCOL = { easy: '#1DB954', medium: '#f5c542', hard: '#ff8a3d', expert: '#f3727f', impossible: '#b98cff' }
+const NOTES = {
+  ramp: 'Easy → Impossible, one film each.',
+  mixed: 'A random difficulty for each film.',
+  easy: 'The best-known films.', medium: 'Well-known films.', hard: 'Films most people have heard of.',
+  expert: 'For people who watch a lot.', impossible: 'Deep cuts and cult films.'
+}
+const STAGES = ['1 frame', '4 frames', '10 s clip'], TRIES = 3, CLIP_S = 10, ROUNDS = 5
+const PTS = [100, 67, 33]
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v } catch { return d } },
+  put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
+}
+
+// ---------- stats ----------
+let stats = Object.assign({ played: 0, won: 0, streak: 0, best: 0 }, store.get('frame-stats', {}))
+const showStats = () => {
+  $('sPlayed').textContent = stats.played
+  $('sWin').textContent = stats.played ? Math.round(100 * stats.won / stats.played) + '%' : '0%'
+  $('sStreak').textContent = $('hStreak').textContent = stats.streak
+  $('sBest').textContent = stats.best
+}
+showStats()
+const bestGet = () => store.get('frame-best', {}), bestPut = b => store.put('frame-best', b)
+
+// ---------- data ----------
+// movies.json: films = [id, title, year, level, genres, poster, stills, clips]; names = every guessable title
+let DB = null, FILMS = [], BYID = new Map(), NAMES = []
+const norm = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(the|a|an) /, '')
+async function loadDB() {
+  if (DB) return DB
+  const r = await fetch('movies.json', { cache: 'no-cache' })
+  if (!r.ok) throw new Error('The film list is not built yet. Check back soon.')
+  DB = await r.json()
+  FILMS = DB.films.map((a, i) => ({ id: a[0], title: a[1], year: a[2], lvl: LEVELS[a[3]], g: a[4], poster: a[5], stills: a[6], clips: a[7], rank: i }))
+  FILMS.forEach(f => BYID.set(f.id, f))
+  const seen = new Set()
+  for (const [t, y] of [...FILMS.map(f => [f.title, f.year]), ...(DB.names || [])]) {
+    const k = t + '|' + y; if (seen.has(k)) continue; seen.add(k)
+    NAMES.push({ t, y, n: norm(t), k })
+  }
+  buildCats()
+  return DB
+}
+
+// ---------- categories: genres from TMDB, plus decades ----------
+const DECADES = [['Before 1970', f => f.year < 1970], ['1970s', f => f.year >= 1970 && f.year < 1980], ['1980s', f => f.year >= 1980 && f.year < 1990], ['1990s', f => f.year >= 1990 && f.year < 2000], ['2000s', f => f.year >= 2000 && f.year < 2010], ['2010s', f => f.year >= 2010 && f.year < 2020], ['2020s', f => f.year >= 2020]]
+let CATS = [], picked = new Set()
+function buildCats() {
+  CATS = []
+  const gs = Object.entries(DB.genres || {}).sort((a, b) => a[1].localeCompare(b[1]))
+  for (const [id, name] of gs) CATS.push({ grp: 'Genres', name, test: f => f.g.includes(+id) })
+  for (const [name, test] of DECADES) CATS.push({ grp: 'Decades', name, test })
+  CATS.forEach(c => { c.films = FILMS.filter(c.test) })
+  CATS = CATS.filter(c => c.films.length >= 10)
+  const box = $('groups'); box.innerHTML = ''
+  for (const grp of ['Genres', 'Decades']) {
+    const row = document.createElement('div'); row.className = 'grp'
+    const h = document.createElement('h3'); h.textContent = grp
+    const chips = document.createElement('div'); chips.className = 'chips'
+    CATS.forEach((c, i) => {
+      if (c.grp !== grp) return
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false')
+      b.append(c.name + ' '); const s = document.createElement('small'); s.textContent = c.films.length; b.append(s)
+      b.onclick = () => { picked.has(i) ? picked.delete(i) : picked.add(i); b.setAttribute('aria-pressed', picked.has(i)); pickHint() }
+      chips.append(b)
+    })
+    row.append(h, chips); box.append(row)
+  }
+  pickHint()
+}
+function pickHint() {
+  const n = picked.size
+  $('pickHint').textContent = !n ? 'Nothing selected yet' : n === 1 ? CATS[[...picked][0]].name + ' · ' + catPool().length + ' films' : n + ' categories · ' + catPool().length + ' films'
+}
+// a film is in the mix if it is in any picked category; levels in categories mode = place in that mix
+function catPool() {
+  const s = new Set(); for (const i of picked) for (const f of CATS[i].films) s.add(f); return [...s].sort((a, b) => a.rank - b.rank)
+}
+
+// ---------- difficulty pickers ----------
+function wire(id, init, cb) {
+  const g = $(id); let v = init
+  g.querySelectorAll('button').forEach(b => b.onclick = () => { v = b.dataset.d; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); cb && cb(v) })
+  return () => v
+}
+const runD = wire('runDiffs', 'ramp', v => $('runNote').textContent = NOTES[v])
+const unlD = wire('unlDiffs', 'mixed', v => $('unlNote').textContent = NOTES[v] + (v === 'mixed' ? ' Name as many as you can.' : ''))
+const catD = wire('catDiffs', 'mixed')
+$('runNote').textContent = NOTES.ramp; $('unlNote').textContent = NOTES.mixed + ' Name as many as you can.'
+
+// ---------- no repeats: the last 600 films seen in this browser ----------
+let seen = store.get('frame-seen', [])
+const markSeen = id => { seen = seen.filter(x => x !== id); seen.push(id); if (seen.length > 600) seen = seen.slice(-600); store.put('frame-seen', seen) }
+
+// pick a film of a level from a pool (pool sorted best known first); prefer unseen, then seen longest ago
+function pickFrom(pool, lvl, used) {
+  const n = pool.length, cuts = [0, .12, .30, .55, .80, 1].map(x => Math.round(x * n))
+  let k = LEVELS.indexOf(lvl), cand = []
+  for (let w = 0; w <= 4 && !cand.length; w++) {
+    for (const j of new Set([k - w, k + w])) if (j >= 0 && j < 5) cand.push(...pool.slice(cuts[j], cuts[j + 1]).filter(f => !used.has(f.id)))
+  }
+  if (!cand.length) cand = pool.filter(f => !used.has(f.id))
+  if (!cand.length) return null
+  const fresh = cand.filter(f => !seen.includes(f.id))
+  if (fresh.length) return fresh[Math.floor(Math.random() * fresh.length)]
+  cand.sort((a, b) => seen.indexOf(a.id) - seen.indexOf(b.id))
+  return cand[0]
+}
+const levelIn = (pool, f) => { const i = pool.indexOf(f), n = pool.length; const c = [.12, .30, .55, .80, 1]; return LEVELS[c.findIndex(x => i < Math.round(x * n))] || 'impossible' }
+
+// ---------- dates (Helsinki) ----------
+const hkiDate = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Helsinki', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+const dayNum = ymd => Math.round(Date.UTC(+ymd.slice(0, 4), +ymd.slice(5, 7) - 1, +ymd.slice(8, 10)) / 864e5)
+const msToHkiMidnight = () => { const p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Helsinki', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()), g = k => +p.find(x => x.type === k).value; return ((23 - g('hour')) * 3600 + (59 - g('minute')) * 60 + (60 - g('second'))) * 1000 }
+const fmtLeft = ms => { const m = Math.max(1, Math.round(ms / 6e4)); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min' }
+let dailyData = null
+async function loadDaily() {
+  if (!dailyData) { const r = await fetch('daily.json', { cache: 'no-cache' }); if (!r.ok) throw new Error("Today's films could not be loaded. Try again in a moment."); dailyData = await r.json() }
+  const d = hkiDate(), n = dailyData.days.length, i = Math.min(n - 1, Math.max(0, dayNum(d) - dayNum(dailyData.start)))
+  return { date: d, ids: dailyData.days[i] }
+}
+const dailyGet = () => { const d = store.get('frame-daily', null); return d && d.d === hkiDate() ? d : null }
+const dailyDone = p => !!p && p.rounds.length >= ROUNDS
+function showDaily() {
+  const p = dailyGet(), b = $('playDaily')
+  b.classList.toggle('done', dailyDone(p))
+  if (p && !dailyDone(p)) { $('dailyBtn').textContent = "Continue today's 5 · film " + (p.rounds.length + 1) + ' of 5'; b.disabled = false; $('dailyNote').textContent = 'Your game is saved after every film. Pick up where you left off.' }
+  else if (p) { $('dailyBtn').textContent = 'Played today · ' + p.pts + ' pts'; b.disabled = true; $('dailyNote').textContent = 'Next daily 5 in ' + fmtLeft(msToHkiMidnight()) + ' (midnight, Helsinki time).' }
+  else { $('dailyBtn').textContent = "Play today's 5"; b.disabled = false; $('dailyNote').textContent = 'Easy → Impossible. New films every day at midnight, Helsinki time. One go per day.' }
+}
+showDaily(); setInterval(showDaily, 30000)
+
+// ---------- game state ----------
+let mode = 'run', cfgDiff = 'ramp', run = { rounds: [] }, used = new Set(), gamePool = [], cur = null, curDiff = 'easy', curCat = ''
+let stage = 0, viewS = 0, hist = [], done = false, chosen = null, sugIdx = -1, sugList = []
+const endlessNow = () => mode === 'endless' || (mode === 'cats' && run.endless)
+const msg = (t, err) => { $('msg').textContent = t || ''; $('msg').classList.toggle('err', !!err) }
+const fx = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c) }
+
+function setLogo(lit, c) { $('logoBar').querySelectorAll('i').forEach((i, k) => i.classList.toggle('on', k < lit)); $('logoBar').style.setProperty('--lc', c || 'var(--acc)') }
+addEventListener('scroll', () => $('topbar').classList.toggle('scrolled', scrollY > 4), { passive: true })
+function view(v) {
+  stopClip()
+  if (v === 'home') setLogo(1)
+  $('home').classList.toggle('hide', v !== 'home')
+  $('game').classList.toggle('hide', v !== 'game')
+  $('hPtsBox').classList.toggle('hide', v !== 'game')
+  $('summary').classList.toggle('hide', v !== 'summary')
+  scrollTo({ top: 0 })
+}
+$('logoHome').onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); view('home'); showDaily() }
+$('change').onclick = e => { e.preventDefault(); run.rounds.length ? showSummary() : (view('home'), $('pick').scrollIntoView()) }
+
+function busy(btn, on, text) {
+  if (!btn) return
+  if (on) { btn._t = btn.innerHTML; btn.classList.add('busy'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span>' + (text || 'Loading films…') }
+  else if (btn._t != null) { btn.classList.remove('busy'); btn.disabled = false; btn.innerHTML = btn._t; btn._t = null }
+}
+async function start(m, btn, setup) {
+  msg('')
+  busy(btn, true)
+  try { await loadDB() } catch (e) { busy(btn, false); return msg(e.message, true) }
+  busy(btn, false)
+  mode = m; run = { rounds: [] }; used = new Set()
+  if (setup() === false) return
+  view('game'); newRound()
+}
+const startRun = () => start('run', $('playRun'), () => { cfgDiff = runD(); gamePool = FILMS; run.label = '5-film run · ' + DIFFS[cfgDiff].name })
+const startEndless = () => start('endless', $('playEndless'), () => { cfgDiff = unlD(); gamePool = FILMS; run.label = 'Unlimited · ' + DIFFS[cfgDiff].name })
+function startCats(endless, btn) {
+  return start('cats', btn, () => {
+    if (!picked.size) { msg('Pick at least one category first.', true); $('pick').scrollIntoView(); return false }
+    cfgDiff = catD(); gamePool = catPool(); run.endless = endless
+    run.label = [...picked].map(i => CATS[i].name).join(' + ') + ' · ' + DIFFS[cfgDiff].name
+  })
+}
+$('playRun').onclick = startRun
+$('playEndless').onclick = startEndless
+$('load').onclick = () => startCats(false, $('load'))
+$('loadEndless').onclick = () => startCats(true, $('loadEndless'))
+$('playDaily').onclick = async () => {
+  const b = $('playDaily'); if (dailyDone(dailyGet())) return
+  msg(''); busy(b, true, "Loading today's films…")
+  let today
+  try { await loadDB(); today = await loadDaily() } catch (e) { busy(b, false); return msg(e.message, true) }
+  busy(b, false)
+  mode = 'daily'; cfgDiff = 'ramp'; gamePool = FILMS; used = new Set()
+  run = { rounds: [], label: "Daily 5 · " + today.date, ids: today.ids, date: today.date }
+  const p = dailyGet()
+  if (p) run.rounds = p.rounds.map(r => ({ ...r, f: BYID.get(r.id) || { id: r.id, title: r.title, year: r.year, poster: r.poster } }))
+  view('game'); newRound()
+}
+function dailySave() {
+  if (mode !== 'daily') return
+  store.put('frame-daily', { d: run.date, pts: run.rounds.reduce((a, r) => a + r.pts, 0), rounds: run.rounds.map(r => ({ id: r.f.id, title: r.f.title, year: r.f.year, poster: r.f.poster, d: r.d, win: r.win, tries: r.tries, gave: r.gave, pts: r.pts })) })
+}
+
+function levelFor(n) { return cfgDiff === 'ramp' ? LEVELS[Math.min(n, 4)] : cfgDiff === 'mixed' ? LEVELS[Math.floor(Math.random() * 5)] : cfgDiff }
+
+// ---------- round ----------
+function newRound() {
+  const n = run.rounds.length
+  if (!endlessNow() && n >= ROUNDS) return showSummary()
+  let f = null
+  if (mode === 'daily') { f = BYID.get(run.ids[n]); curDiff = LEVELS[n] }
+  if (!f) {
+    curDiff = levelFor(n)
+    f = pickFrom(gamePool, curDiff, used)
+    if (f && mode === 'cats') curDiff = levelIn(gamePool, f)
+    else if (f) curDiff = f.lvl
+  }
+  if (!f) { msg('No more films left in this pick.', true); return run.rounds.length ? showSummary() : view('home') }
+  used.add(f.id); cur = f
+  curCat = mode === 'cats' && picked.size > 1 ? (CATS.find((c, i) => picked.has(i) && c.test(f)) || {}).name || '' : ''
+  stage = 0; viewS = 0; hist = []; done = false; chosen = null
+  // clip: one of the film's checked Movieclips scenes, starting at a point that is the same for everyone
+  const seed = f.id * 2654435761 % 4294967296, clip = f.clips[seed % f.clips.length]
+  cur.clip = { id: clip[0], start: Math.max(5, Math.floor(6 + (seed % 1000) / 1000 * Math.max(0, clip[1] - 6 - 16 - CLIP_S))) }
+  cur.clipTried = new Set([clip[0]])
+  // preload: the first still now, the other four right after
+  $('still0').src = IMG + 'w1280' + f.stills[0]
+  $('sFour').querySelectorAll('img').forEach((im, k) => { im.classList.remove('big'); im.dataset.src = IMG + 'w780' + f.stills[k + 1]; im.removeAttribute('src') })
+  setTimeout(() => f.stills.slice(1, 5).forEach(p => { new Image().src = IMG + 'w780' + p }), 400)
+  $('result').classList.add('hide'); $('guessArea').classList.remove('hide')
+  $('guess').value = ''; updGuessBtn(); hideSugs()
+  resetClip()
+  $('poolInfo').textContent = run.label
+  render(); showStage(0); runLine()
+  if (mode !== 'daily') markSeen(f.id)
+  if (matchMedia('(min-width:821px)').matches) $('guess').focus({ preventScroll: true })
+}
+
+function showStage(s) {
+  viewS = s
+  $('sOne').classList.toggle('hide', s !== 0)
+  $('sFour').classList.toggle('hide', s !== 1)
+  $('sClip').classList.toggle('hide', s !== 2)
+  $('volBox').classList.toggle('hide', s !== 2)
+  if (s === 1) $('sFour').querySelectorAll('img').forEach(im => { if (!im.src) im.src = im.dataset.src })
+  if (s === 2) ensurePlayer()
+  else pauseClip()
+  const el = s === 0 ? $('sOne') : s === 1 ? $('sFour') : $('sClip'); fx(el, 'fadein')
+  renderLad()
+}
+function renderLad() {
+  const open = done ? 2 : stage
+  $('lad').querySelectorAll('button').forEach((b, k) => {
+    b.disabled = k > open
+    b.setAttribute('aria-pressed', k === viewS)
+    const h = hist[k]
+    b.className = h ? h.cls : (k === stage && !done ? 'cur' : '')
+  })
+}
+$('lad').querySelectorAll('button').forEach(b => b.onclick = () => showStage(+b.dataset.s))
+$('sFour').querySelectorAll('img').forEach(im => im.onclick = () => {
+  const on = !im.classList.contains('big'); $('sFour').querySelectorAll('img').forEach(x => x.classList.remove('big')); if (on) im.classList.add('big')
+})
+
+function render() {
+  const s = Math.min(stage, 2)
+  $('stageInfo').innerHTML = ''
+  $('stageInfo').append(done ? (hist.some(h => h.cls === 'win') ? 'Got it' : 'The answer') : STAGES[s])
+  const sm = document.createElement('small'); sm.textContent = done ? (cur.title + ' (' + cur.year + ')') : 'Attempt ' + (s + 1) + ' of ' + TRIES + ' · ' + PTS[s] + ' pts'
+  $('stageInfo').append(sm)
+  if (!done) $('stageInfo').firstChild.textContent = STAGES[s]
+  const g = $('guesses'); g.innerHTML = ''
+  for (let i = 0; i < TRIES; i++) {
+    const h = hist[i], li = document.createElement('li')
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = i + 1
+    const t = document.createElement('span'); t.className = 't'
+    if (h) { li.className = h.cls + (h.fresh ? ' land' : ''); t.textContent = h.text; h.fresh = false }
+    else { li.className = 'slot'; t.textContent = STAGES[i] }
+    li.append(n, t)
+    if (h && h.tag) { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = h.tag; li.append(tg) }
+    g.append(li)
+  }
+  $('skip').textContent = $('skip2').textContent = stage >= 2 ? 'Skip (reveal)' : 'Skip · show ' + STAGES[stage + 1]
+  $('skip2').classList.toggle('off', done)
+  setLogo(done ? 3 : stage + 1, LCOL[curDiff])
+  renderLad()
+}
+
+function runLine() {
+  const pts = run.rounds.reduce((a, r) => a + r.pts, 0)
+  const ri = $('runInfo'); ri.textContent = ''
+  const endless = endlessNow()
+  const at = run.rounds.length + (done ? 0 : 1)
+  ri.append(endless ? 'Film ' + at : 'Film ' + Math.min(ROUNDS, at) + ' of ' + ROUNDS)
+  if (endless && cfgDiff === 'mixed') { const dd = document.createElement('span'); dd.className = 'dtag d-' + curDiff; dd.textContent = DIFFS[curDiff].name; ri.append(' · ', dd) }
+  if (curCat && !done) ri.append(' · ' + curCat)
+  const hp = $('hPts'), old = +hp.textContent; hp.textContent = pts; if (pts > old) fx(hp, 'bump')
+  const st = $('steps'); st.innerHTML = ''; st.classList.toggle('hide', endless)
+  if (endless) return
+  for (let i = 0; i < ROUNDS; i++) {
+    const r = run.rounds[i], isNow = !r && !done && i === run.rounds.length
+    const key = r ? r.d : isNow ? curDiff : cfgDiff === 'ramp' ? LEVELS[i] : cfgDiff === 'mixed' ? '' : cfgDiff
+    const li = document.createElement('li')
+    li.className = (key ? 'd-' + key : '') + (r ? (r.win ? ' won' : ' lost') : isNow ? ' now' : '')
+    const lb = document.createElement('span'); lb.className = 'lb'; lb.textContent = key ? DIFFS[key].name : '?'
+    const sh = document.createElement('span'); sh.className = 'sh'; sh.setAttribute('aria-hidden', 'true'); sh.textContent = key ? SHORT[key] : '?'
+    li.append(lb, sh)
+    if (r) { const mk = document.createElement('span'); mk.className = 'mk'; mk.textContent = r.win ? '✓' : '✗'; li.append(mk) }
+    li.setAttribute('aria-label', 'Film ' + (i + 1) + ': ' + (key ? DIFFS[key].name : 'difficulty not drawn yet') + (r ? (r.win ? ', correct' : ', missed') : isNow ? ', now playing' : ''))
+    if (isNow) li.setAttribute('aria-current', 'step')
+    st.append(li)
+  }
+  const nowLi = st.querySelector('.now'); if (nowLi) fx(nowLi, 'go')
+}
+
+// ---------- guessing ----------
+function isRight(t, y) {
+  const a = norm(cur.title)
+  if (norm(t) !== a) return false
+  return y == null || Math.abs(y - cur.year) <= 1
+}
+function advance(cls, text, tag) {
+  hist[stage] = { cls, text, tag, fresh: true }
+  if (cls === 'miss') fx($('screen'), 'bad')
+  if (stage >= TRIES - 1) return finish(false)
+  stage++
+  render(); showStage(stage)
+  if (stage === 2) $('clipPlay').focus({ preventScroll: true })
+}
+function submitGuess() {
+  if (done) return
+  const v = $('guess').value.trim(); if (!v) return
+  let t = v, y = null
+  if (chosen) { t = chosen.t; y = chosen.y }
+  else { const m = v.match(/^(.*?)\s*\((\d{4})\)\s*$/); if (m) { t = m[1]; y = +m[2] } }
+  const label = chosen ? chosen.t + ' (' + chosen.y + ')' : v
+  $('guess').value = ''; chosen = null; hideSugs(); updGuessBtn()
+  if (isRight(t, y)) { hist[stage] = { cls: 'win', text: label, fresh: true }; return finish(true) }
+  // same title, wrong year (a remake): say so
+  const tag = norm(t) === norm(cur.title) ? 'Other year' : ''
+  fx($('guesses'), 'shake')
+  advance('miss', label, tag)
+}
+$('submit').onclick = submitGuess
+$('skip').onclick = $('skip2').onclick = () => { if (!done) advance('skip', 'Skipped') }
+$('giveup').onclick = () => { if (done) return; hist[stage] = { cls: 'skip', text: 'Gave up', fresh: true }; finish(false, true) }
+
+function finish(win, gave) {
+  done = true
+  pauseClip(); if (clipState === 'paused') setCover('idle')
+  const tries = hist.filter(Boolean).length
+  const pts = win ? PTS[stage] : 0
+  run.rounds.push({ f: cur, d: curDiff, win, tries, gave: !!gave, pts, stage })
+  stats.played++; if (win) { stats.won++; stats.streak++; stats.best = Math.max(stats.best, stats.streak) } else stats.streak = 0
+  store.put('frame-stats', stats); showStats()
+  if (mode === 'daily') { markSeen(cur.id); dailySave() }
+  $('guessArea').classList.add('hide'); $('result').classList.remove('hide')
+  $('verdict').textContent = win ? (stage === 0 ? 'From one frame!' : 'Correct · +' + pts) : gave ? 'Answer' : 'Out of tries'
+  $('verdict').className = win ? 'win' : 'lose'
+  $('rTitle').textContent = cur.title; $('rYear').textContent = cur.year
+  $('rSrc').textContent = DIFFS[curDiff].name + (curCat ? ' · ' + curCat : '')
+  $('poster').src = cur.poster ? IMG + 'w342' + cur.poster : ''; fx($('poster'), 'iris')
+  $('rLink').href = 'https://www.youtube.com/watch?v=' + cur.clip.id + '&t=' + cur.clip.start + 's'
+  if (win) fx($('screen'), 'win')
+  const last = !endlessNow() && run.rounds.length >= ROUNDS
+  $('next').textContent = last ? 'See your score' : 'Next film'
+  render(); runLine()
+  $('next').focus({ preventScroll: true })
+}
+$('next').onclick = () => { stopClip(); newRound() }
+$('full').onclick = () => { showStage(2); playClip() }
+
+// suggestions: every guessable film, best known first
+function searchNames(q) {
+  const n = norm(q); if (!n) return []
+  const words = n.split(' '), exact = q.endsWith(' ')
+  const out = []
+  for (const x of NAMES) {
+    const ok = words.every((w, i) => { const re = x.n.split(' '); return re.some(r => (exact || i < words.length - 1) ? r === w : r.startsWith(w)) })
+    if (ok) { out.push(x); if (out.length >= 40) break }
+  }
+  out.sort((a, b) => (b.n.startsWith(n) ? 1 : 0) - (a.n.startsWith(n) ? 1 : 0))
+  return out.slice(0, 8)
+}
+function hideSugs() { $('sugs').style.display = 'none'; sugIdx = -1; sugList = []; $('guess').setAttribute('aria-expanded', 'false'); $('guess').removeAttribute('aria-activedescendant') }
+function updGuessBtn() { $('submit').disabled = !$('guess').value.trim() }
+function choose(x) { chosen = x; $('guess').value = x.t + ' (' + x.y + ')'; hideSugs(); updGuessBtn(); $('guess').focus({ preventScroll: true }) }
+function showSugs() {
+  const box = $('sugs'); box.innerHTML = ''
+  sugList = searchNames($('guess').value)
+  if (!sugList.length) return hideSugs()
+  sugList.forEach((x, i) => {
+    const d = document.createElement('div'); d.id = 'sug' + i; d.setAttribute('role', 'option'); d.className = i === sugIdx ? 'hi' : ''
+    d.append(x.t + ' '); const s = document.createElement('small'); s.textContent = x.y; d.append(s)
+    d.onmousedown = e => { e.preventDefault(); choose(x) }
+    box.append(d)
+  })
+  box.style.display = 'block'; $('guess').setAttribute('aria-expanded', 'true')
+}
+$('guess').oninput = () => { chosen = null; sugIdx = -1; updGuessBtn(); showSugs() }
+$('guess').onblur = () => setTimeout(hideSugs, 120)
+$('guess').onkeydown = e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (!sugList.length) return; e.preventDefault()
+    sugIdx = (sugIdx + (e.key === 'ArrowDown' ? 1 : -1) + sugList.length) % sugList.length
+    showSugs(); $('guess').setAttribute('aria-activedescendant', 'sug' + sugIdx)
+  } else if (e.key === 'Enter') {
+    e.preventDefault()
+    if (sugIdx >= 0 && sugList[sugIdx]) return choose(sugList[sugIdx])
+    if (!chosen && sugList.length === 1) return choose(sugList[0])
+    submitGuess()
+  } else if (e.key === 'Escape') hideSugs()
+}
+
+// ---------- the clip (YouTube, title cropped off, our own controls) ----------
+let yt = null, ytReady = false, ytLoading = null, clipT = null, clipRaf = 0, clipState = 'idle', vol = store.get('frame-vol', 80)
+$('vol').value = vol
+$('vol').oninput = () => { vol = +$('vol').value; store.put('frame-vol', vol); if (yt && ytReady) yt.setVolume(vol) }
+function ytApi() {
+  if (window.YT && YT.Player) return Promise.resolve()
+  if (ytLoading) return ytLoading
+  ytLoading = new Promise((res, rej) => {
+    window.onYouTubeIframeAPIReady = res
+    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytLoading = null; rej(new Error('YouTube could not be reached')) }
+    document.head.append(s)
+  })
+  return ytLoading
+}
+function setCover(state, note) {
+  clipState = state
+  $('cover').className = 'cover' + (state === 'playing' ? ' playing' : state === 'paused' ? ' paused' : '')
+  $('clipNote').textContent = note || ''
+  $('clipPlayT').textContent = state === 'loading' ? 'Loading clip…' : state === 'paused' ? 'Play again' : 'Play ' + CLIP_S + ' s'
+  $('clipPlay').disabled = state === 'loading' || state === 'error'
+}
+function resetClip() { stopClip(); setCover('idle'); if (yt && ytReady) { try { yt.cueVideoById({ videoId: cur.clip.id, startSeconds: cur.clip.start }) } catch {} } }
+async function ensurePlayer() {
+  if (yt) return
+  setCover('loading')
+  try { await ytApi() } catch (e) { return setCover('error', e.message) }
+  yt = new YT.Player('ytp', {
+    host: 'https://www.youtube-nocookie.com', videoId: cur.clip.id,
+    playerVars: { controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1, rel: 0, start: cur.clip.start, origin: location.origin },
+    events: {
+      onReady: () => { ytReady = true; yt.setVolume(vol); yt.cueVideoById({ videoId: cur.clip.id, startSeconds: cur.clip.start }); setCover('idle') },
+      onStateChange: e => { if (e.data === YT.PlayerState.PLAYING && clipState === 'starting') beginTimer() },
+      onError: () => nextClip()
+    }
+  })
+}
+// a clip that fails (removed, blocked) is swapped for another scene of the same film
+function nextClip() {
+  stopClip()
+  const alt = cur.clips.find(c => !cur.clipTried.has(c[0]))
+  if (!alt) return setCover('error', 'The clip is not available right now. Guess from the frames.')
+  cur.clipTried.add(alt[0]); cur.clip = { id: alt[0], start: Math.max(5, Math.min(40, Math.floor(alt[1] / 4))) }
+  setCover('idle'); try { yt.cueVideoById({ videoId: cur.clip.id, startSeconds: cur.clip.start }) } catch {}
+}
+function playClip() {
+  if (!yt || !ytReady) { ensurePlayer(); return }
+  setCover('starting'); $('clipPlayT').textContent = 'Starting…'
+  yt.setVolume(vol); yt.seekTo(cur.clip.start, true); yt.playVideo()
+}
+function beginTimer() {
+  setCover('playing')
+  const t0 = performance.now(), bar = $('cbar')
+  const tick = () => { const k = Math.min(1, (performance.now() - t0) / (CLIP_S * 1000)); bar.style.width = k * 100 + '%'; if (k < 1) clipRaf = requestAnimationFrame(tick) }
+  cancelAnimationFrame(clipRaf); clipRaf = requestAnimationFrame(tick)
+  clearTimeout(clipT); clipT = setTimeout(() => { pauseClip(); setCover('paused') }, CLIP_S * 1000)
+}
+function pauseClip() { clearTimeout(clipT); cancelAnimationFrame(clipRaf); $('cbar').style.width = '0'; if (yt && ytReady) { try { yt.pauseVideo() } catch {} } if (clipState === 'playing' || clipState === 'starting') setCover('paused') }
+function stopClip() { clearTimeout(clipT); cancelAnimationFrame(clipRaf); $('cbar').style.width = '0'; if (yt && ytReady) { try { yt.pauseVideo() } catch {} } }
+$('clipPlay').onclick = playClip
+$('cover').onclick = e => { if (e.target === $('cover') && clipState === 'playing') { pauseClip(); setCover('paused') } }
+
+// ---------- summary ----------
+function showSummary() {
+  stopClip()
+  const R = run.rounds, n = R.length, won = R.filter(r => r.win), pts = R.reduce((a, r) => a + r.pts, 0)
+  $('sumTitle').textContent = n ? won.length + ' of ' + n + ' correct' : 'No films played'
+  const pct = n ? won.length / n : 0
+  $('sumSub').textContent = run.label + ' · ' + (pct === 1 ? 'Perfect game.' : pct >= .6 ? 'Sharp eyes.' : pct > 0 ? 'Some got away.' : 'Tough round.' + (cfgDiff === 'easy' ? '' : ' Try an easier difficulty.'))
+  $('sumMax').textContent = 'points of ' + n * 100
+  $('sumAvg').textContent = won.length ? (won.reduce((a, r) => a + r.tries, 0) / won.length).toFixed(1) : '–'
+  $('sumFast').textContent = R.filter(r => r.win && r.tries === 1).length
+  const best = bestGet()
+  if (mode === 'run') {
+    const bk = 'run-' + cfgDiff, prev = best[bk] || 0, full = n >= ROUNDS
+    if (full && pts > prev) { best[bk] = pts; bestPut(best) }
+    $('sumBest').textContent = (full ? Math.max(pts, prev) : prev) + ' pts'
+    $('sumBestL').textContent = 'Best ' + DIFFS[cfgDiff].name + ' run' + (full && pts > prev ? ' (new)' : '')
+    $('sumBack').textContent = 'Back to start'; $('sumAgain').textContent = 'New run'
+  } else if (mode === 'daily') {
+    const prev = best.daily || 0; if (pts > prev) { best.daily = pts; bestPut(best) }
+    $('sumBest').textContent = fmtLeft(msToHkiMidnight())
+    $('sumBestL').textContent = 'Until the next daily 5 · your best ' + Math.max(pts, prev) + ' pts'
+    $('sumBack').textContent = 'Back to start'; $('sumAgain').textContent = 'Start a 5-film run'
+  } else if (endlessNow()) {
+    let row = 0, top = 0; for (const r of R) { row = r.win ? row + 1 : 0; top = Math.max(top, row) }
+    const bk = 'endless-' + mode + '-' + cfgDiff, prev = best[bk] || 0; if (top > prev) { best[bk] = top; bestPut(best) }
+    $('sumBest').textContent = top + ' in a row'
+    $('sumBestL').textContent = 'Best streak this game · record ' + Math.max(top, prev)
+    $('sumBack').textContent = mode === 'cats' ? 'Change categories' : 'Back to start'; $('sumAgain').textContent = 'Play unlimited again'
+  } else {
+    $('sumBest').textContent = n ? Math.max(...R.map(r => r.pts)) + ' pts' : '–'
+    $('sumBestL').textContent = 'Best round'
+    $('sumBack').textContent = 'Change categories'; $('sumAgain').textContent = 'Play 5 more'
+  }
+  $('sumList').innerHTML = ''
+  R.forEach((r, i) => {
+    const li = document.createElement('li'); li.className = r.win ? 'win' : 'lose'; li.style.animationDelay = (i * 70) + 'ms'
+    const img = document.createElement('img'); img.src = r.f.poster ? IMG + 'w92' + r.f.poster : ''; img.alt = ''
+    const d = document.createElement('div'); d.className = 's'
+    const b = document.createElement('b'); b.textContent = r.f.title + ' (' + r.f.year + ')'
+    const sp = document.createElement('span'); sp.textContent = (cfgDiff !== r.d ? DIFFS[r.d].name + ' · ' : '') + (r.win ? (r.tries === 1 ? 'One frame' : r.tries === 2 ? 'Four frames' : 'From the clip') : r.gave ? 'Gave up' : 'Missed')
+    d.append(b, sp)
+    const pt = document.createElement('span'); pt.className = 'pts tnum'; pt.textContent = '+' + r.pts
+    li.append(img, d, pt); $('sumList').append(li)
+  })
+  view('summary'); setLogo(3, 'var(--acc)')
+  const el = $('sumPts'), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700
+  const up = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1; el.textContent = Math.round(pts * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(up) }
+  requestAnimationFrame(up)
+}
+$('sumAgain').onclick = () => {
+  if (mode === 'run' || mode === 'daily') { mode = 'run'; return startRun() }
+  if (mode === 'endless') return startEndless()
+  run = { rounds: [], label: run.label, endless: run.endless }; view('game'); newRound()
+}
+$('sumBack').onclick = () => { view('home'); showDaily(); if (mode === 'cats') $('pick').scrollIntoView() }
+
+// ---------- reset ----------
+$('resetStats').onclick = () => { if (!confirm('Reset your stats?')) return; stats = { played: 0, won: 0, streak: 0, best: 0 }; store.put('frame-stats', stats); store.put('frame-best', {}); showStats() }
+$('wipe').onclick = () => { if (!confirm('Delete everything Frame has saved in this browser (stats, today\'s game, films seen)?')) return; try { Object.keys(localStorage).filter(k => k.startsWith('frame-')).forEach(k => localStorage.removeItem(k)) } catch {} location.reload() }
+
+// load the film list in the background so the first game starts at once
+loadDB().catch(e => msg(e.message, true))
+}
+</script>
+</body>
+</html>

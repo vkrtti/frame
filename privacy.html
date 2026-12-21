@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0b0f1e">
+<title>Privacy and cookies · Frame</title>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(fonts/poppins-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(fonts/poppins-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:800;font-display:swap;src:url(fonts/poppins-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0f1e;color:#fff;font:16px/1.65 Poppins,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+a{color:#f6b400}
+h1{font-weight:800;font-size:clamp(30px,5vw,40px);line-height:1.1;margin:18px 0 6px}
+h2{font-weight:600;font-size:20px;margin:32px 0 8px}
+p,li{color:#d6d6d6}
+.dim{color:#b3b3b3;font-size:14px}
+.fi{border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.03);margin:20px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+th{color:#b3b3b3;font-weight:600}
+code{font-size:13px;color:#fff}
+.back{font-weight:600;text-decoration:none}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← Back to Frame</a>
+<h1>Privacy and cookies</h1>
+<p class="dim">Last updated 21 December 2026</p>
+<div class="fi" lang="fi">
+<p><strong>Lyhyesti suomeksi:</strong> Frame ei käytä evästeitä, analytiikkaa eikä mainoksia, eikä se kerää tai tallenna sinusta tietoja palvelimelle. Pelitilastot, äänenvoimakkuus ja nähdyt elokuvat tallennetaan vain omaan selaimeesi, ja voit poistaa ne milloin tahansa sivun alalaidan painikkeella “Delete all saved data”. Kuvat ladataan TMDB:n kuvapalvelimelta ja klipit YouTuben yksityisyyttä parantavasta soittimesta (youtube-nocookie.com) vasta, kun pääset klippivaiheeseen. Sivusto toimii GitHub Pagesissa, joten selaimesi IP-osoite välittyy näille palveluille niiden toiminnan vuoksi.</p>
+</div>
+<h2>Who runs this site</h2>
+<p>Frame is a free, non-commercial hobby project by vkrtti on GitHub, from the maker of Tenth. Questions about privacy: open an issue in the project repository.</p>
+<h2>No cookies, no tracking</h2>
+<p>Frame sets no cookies of its own and uses no analytics, advertising, fingerprinting or social media plugins. There are no accounts and nothing you do in the game is sent to us. That is why there is no cookie banner.</p>
+<h2>What is stored in your browser</h2>
+<table><tr><th>What</th><th>Why</th><th>How long</th></tr>
+<tr><td>Stats and best scores (<code>frame-stats</code>, <code>frame-best</code>)</td><td>Show your played games, win rate and records</td><td>Until you delete them</td></tr>
+<tr><td>Today's daily 5 (<code>frame-daily</code>)</td><td>Remember your progress and score so it can be played once a day</td><td>Replaced the next day</td></tr>
+<tr><td>Volume (<code>frame-vol</code>)</td><td>Remember your clip volume</td><td>Until you delete it</td></tr>
+<tr><td>Films you have seen (<code>frame-seen</code>)</td><td>IDs of the last 600 films, so new games don't repeat them</td><td>Oldest dropped as new ones come in</td></tr>
+<tr><td>Update flag (session storage)</td><td>Reload once when a newer version of the site is out</td><td>Until you close the tab</td></tr></table>
+<p>Delete all of it with <em>Delete all saved data</em> at the bottom of the game page, or by clearing site data in your browser settings.</p>
+<h2>Services the site connects to</h2>
+<table><tr><th>Service</th><th>What it does</th><th>Its privacy policy</th></tr>
+<tr><td>GitHub Pages (GitHub, Inc.)</td><td>Hosts this website</td><td><a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a></td></tr>
+<tr><td>TMDB (image.tmdb.org)</td><td>Film stills and posters</td><td><a href="https://www.themoviedb.org/privacy-policy">TMDB privacy policy</a></td></tr>
+<tr><td>YouTube (Google), privacy-enhanced mode</td><td>Plays the 10-second clip, loaded only when you reach the clip step. YouTube may store data in your browser under its own policy once the player loads</td><td><a href="https://policies.google.com/privacy">Google Privacy Policy</a></td></tr></table>
+<p>Fonts are served from this site itself, so no data goes to Google Fonts or other font services.</p>
+<h2>Films and trademarks</h2>
+<p>Film data, stills and posters are provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Clips are official Movieclips scenes played in YouTube's own embedded player; Frame does not copy or store any video. Films and images belong to their rights holders. Frame is not affiliated with TMDB, YouTube or Movieclips.</p>
+<h2>Your rights</h2>
+<p>Because Frame stores nothing about you on a server, there is no personal data held by us to access, correct or delete. For data held by GitHub, TMDB or Google, use the options in their policies. If you think your privacy rights have been violated, you can contact the Finnish Data Protection Ombudsman (<a href="https://tietosuoja.fi">tietosuoja.fi</a>).</p>
+</main>
+</body>
+</html>
