@@ -118,9 +118,13 @@ nav a:hover{background:rgba(255,255,255,.08)}
 /* the screen: one still, a 2x2 grid of stills, or the clip */
 .screen{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--deep);box-shadow:0 20px 40px -18px #000,inset 0 0 0 1px var(--line)}
 .screen img{display:block;width:100%;height:100%;object-fit:cover;background:var(--deep)}
+/* frames taken from the clip itself (YouTube's own frames at 25/50/75 %): shown cropped to a 2.4:1 strip,
+   which cuts off the letterbox and the Movieclips watermark in it, and sits in the screen like a cinema picture */
+.screen img.yf{object-fit:cover;clip-path:inset(14% 0 14% 0);background:#000}
+.screen .one,.screen .four>*{background:#000}
 .screen .one,.screen .four,.screen .clip{position:absolute;inset:0}
-.screen .four{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;background:var(--bg2)}
-.screen .four img{cursor:zoom-in}
+.screen .four{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:3px;background:var(--bg2)}
+.screen .four img{cursor:zoom-in;min-height:0;height:100%}
 .screen .four img.big{position:absolute;inset:0;z-index:2;cursor:zoom-out}
 /* the YouTube player is scaled up inside the screen so its title bar and logo fall outside it;
    a cover on top takes every click, so nothing of YouTube's own (title, links) can be seen or opened */
@@ -650,9 +654,13 @@ function newRound() {
   cur.clip = { id: clip[0], start: Math.max(5, Math.floor(6 + (seed % 1000) / 1000 * Math.max(0, clip[1] - 6 - 16 - CLIP_S))) }
   cur.clipTried = new Set([clip[0]])
   // preload: the first still now, the other four right after
-  $('still0').src = IMG + 'w1280' + f.stills[0]
-  $('sFour').querySelectorAll('img').forEach((im, k) => { im.classList.remove('big'); im.dataset.src = IMG + 'w780' + f.stills[k + 1]; im.removeAttribute('src') })
-  setTimeout(() => f.stills.slice(1, 5).forEach(p => { new Image().src = IMG + 'w780' + p }), 400)
+  // frames: real scene frames from the film's clips first (TMDB backdrops are often posters or key art),
+  // then TMDB stills, least-voted first (the most-voted ones are usually promotional art)
+  const fr = framesOf(f)
+  const put = (im, k, big) => { const x = fr[k]; im.classList.toggle('yf', !!x.yt); im.onerror = () => { if (x.alt && im.src !== x.alt) { im.src = x.alt } else if (fr[k + 5]) { const y = fr[k + 5]; im.classList.toggle('yf', !!y.yt); im.onerror = null; im.src = y.yt ? y.src : IMG + 'w780' + y.src } }; return x.yt ? x.src : IMG + (big ? 'w1280' : 'w780') + x.src }
+  $('still0').src = put($('still0'), 0, true)
+  $('sFour').querySelectorAll('img').forEach((im, k) => { im.classList.remove('big'); im.dataset.src = put(im, k + 1); im.removeAttribute('src') })
+  setTimeout(() => fr.slice(1, 5).forEach(x => { new Image().src = x.yt ? x.src : IMG + 'w780' + x.src }), 400)
   $('result').classList.add('hide'); $('guessArea').classList.remove('hide')
   $('guess').value = ''; updGuessBtn(); hideSugs()
   resetClip()
@@ -662,6 +670,12 @@ function newRound() {
   if (matchMedia('(min-width:821px)').matches) $('guess').focus({ preventScroll: true })
 }
 
+function framesOf(f) {
+  const yt = []
+  for (const k of [2, 1, 3]) for (const c of f.clips) yt.push({ yt: true, src: 'https://i.ytimg.com/vi/' + c[0] + '/sd' + k + '.jpg', alt: 'https://i.ytimg.com/vi/' + c[0] + '/hq' + k + '.jpg' })
+  const tm = [...f.stills].reverse().map(p => ({ src: p }))
+  return [...yt, ...tm]
+}
 function showStage(s) {
   viewS = s
   $('sOne').classList.toggle('hide', s !== 0)
