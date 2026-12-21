@@ -1,0 +1,31 @@
+{
+  "brand": "frame",
+  "tagline": "Name the film from one frame",
+  "brief": "A free film-guessing web game from the maker of Tenth. One still, then four, then a 10-second clip. It should feel like a night at the cinema: quick, confident and a little playful.",
+  "adjectives": ["cinematic", "quick", "confident", "playful"],
+  "criteria": "Recognisable at 16 px, works in one colour, same family as Tenth (lowercase word + three-step bar), Finnkino-style charcoal and gold.",
+  "mockups": ["app-icon", "favicon-tab", "website", "social", "sticker", "tshirt"],
+  "nav": ["Play", "Categories", "Stats"],
+  "brand_color": "#121212",
+  "greyscale": false,
+  "designer": "Claude for V",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Film frame",
+      "symbol": "export/frame-black.svg",
+      "lockup": "frame-horizontal-black.svg",
+      "symbol_on_tile": "export/frame-app-icon.svg",
+      "lockup_on_dark": "frame-horizontal-on-dark.svg",
+      "tile_color": "#121212",
+      "idea": "One frame of film with the f cut out of the picture: the first clue of every round.",
+      "rationale": [
+        "Says film at a glance without a reel or a clapperboard",
+        "The frame repeats as the game's three-step progress bar",
+        "A simpler cut without sprockets keeps it sharp at 16 px"
+      ]
+    }
+  ],
+  "recommendation": "Film frame, with the three film-frame progress bar under the word as in Tenth.",
+  "next_steps": ["Put the logo and icons on the site", "Difficulty colours: yellow, amber, orange, red, violet", "Share image for links"]
+}

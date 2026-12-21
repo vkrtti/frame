@@ -51,9 +51,12 @@ header{display:flex;align-items:center;gap:16px;padding:14px 0}
 /* the logo: the word frame over a bar of three steps (one frame, four frames, the clip).
    In the header the bar is live: steps light up as the round opens, in the round's difficulty colour */
 .wm{display:block;height:var(--s);width:auto;fill:currentColor}
-.fbar{display:flex;gap:calc(var(--s)/6);height:calc(var(--s)/3)}
-.fbar i{flex:1;border-radius:99px;background:#323232;transition:background-color .4s}
-.fbar i.on{background:var(--lc,var(--acc))}
+.fbar{display:flex;gap:calc(var(--s)*.2);height:calc(var(--s)*.74)}
+/* each step is one frame of film, like the logo: sprocket holes along the top and bottom */
+.fbar i{position:relative;flex:1;border-radius:calc(var(--s)*.07);background-color:#323232;transition:background-color .4s}
+.fbar i::before,.fbar i::after{content:"";position:absolute;left:7%;right:7%;height:9%;top:7%;background:linear-gradient(90deg,var(--bg) 0 58%,transparent 58%) 0 0/calc(100%/6.6) 100% repeat-x;border-radius:1px}
+.fbar i::after{top:auto;bottom:7%}
+.fbar i.on{background-color:var(--lc,var(--acc))}
 nav{margin:0 auto;display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,0.04)}
 nav a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:7px 16px;border-radius:999px;display:flex;align-items:center;gap:8px}
 nav a::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
@@ -93,13 +96,13 @@ nav a:hover{background:rgba(255,255,255,.08)}
 .ghost{display:inline-block;margin:12px 0 0 18px;color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35)}
 .art{--s:clamp(64px,9vw,118px);position:relative;margin:0;justify-self:start;display:flex;flex-direction:column;gap:calc(var(--s)*.5);color:var(--ink)}
 .art .wm{height:var(--s)}
-.art .fbar{height:calc(var(--s)/3)}
+.art .fbar{height:calc(var(--s)*.74)}
 /* one loop of the game: frame, four frames, clip, through Easy to Impossible */
 .art .fbar i{animation:step 15s infinite}
 .art .fbar i:nth-child(2){animation-name:step2}.art .fbar i:nth-child(3){animation-name:step3}
-@keyframes step{0%,100%{background:#1DB954}20%{background:#f5c542}40%{background:#ff8a3d}60%{background:#f3727f}80%{background:#b98cff}}
-@keyframes step2{0%,6%{background:#323232}7%,19%{background:#1DB954}20%,26%{background:#323232}27%,39%{background:#f5c542}40%,46%{background:#323232}47%,59%{background:#ff8a3d}60%,66%{background:#323232}67%,79%{background:#f3727f}80%,86%{background:#323232}87%,99%{background:#b98cff}100%{background:#323232}}
-@keyframes step3{0%,12%{background:#323232}13%,19%{background:#1DB954}20%,32%{background:#323232}33%,39%{background:#f5c542}40%,52%{background:#323232}53%,59%{background:#ff8a3d}60%,72%{background:#323232}73%,79%{background:#f3727f}80%,92%{background:#323232}93%,99%{background:#b98cff}100%{background:#323232}}
+@keyframes step{0%,100%{background:#ffc800}20%{background:#ffa51f}40%{background:#ff6b1a}60%{background:#f0413c}80%{background:#b98cff}}
+@keyframes step2{0%,6%{background:#323232}7%,19%{background:#ffc800}20%,26%{background:#323232}27%,39%{background:#ffa51f}40%,46%{background:#323232}47%,59%{background:#ff6b1a}60%,66%{background:#323232}67%,79%{background:#f0413c}80%,86%{background:#323232}87%,99%{background:#b98cff}100%{background:#323232}}
+@keyframes step3{0%,12%{background:#323232}13%,19%{background:#ffc800}20%,32%{background:#323232}33%,39%{background:#ffa51f}40%,52%{background:#323232}53%,59%{background:#ff6b1a}60%,72%{background:#323232}73%,79%{background:#f0413c}80%,92%{background:#323232}93%,99%{background:#b98cff}100%{background:#323232}}
 #msg{min-height:24px;margin-top:16px;font-size:14px;color:var(--dim)}
 #msg.err{color:var(--bad)}
 .busy{position:relative;cursor:progress!important;opacity:1!important}
@@ -114,7 +117,7 @@ nav a:hover{background:rgba(255,255,255,.08)}
 .game>div+div{border-left:1px solid var(--line)}
 .stage{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
 .run{font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
-.dtag{font-weight:700}.dtag.d-easy{color:#1DB954}.dtag.d-medium{color:#f5c542}.dtag.d-hard{color:#ff8a3d}.dtag.d-expert{color:#f3727f}.dtag.d-impossible{color:#b98cff}
+.dtag{font-weight:700}.dtag.d-easy{color:#ffc800}.dtag.d-medium{color:#ffa51f}.dtag.d-hard{color:#ff6b1a}.dtag.d-expert{color:#f0413c}.dtag.d-impossible{color:#b98cff}
 /* the screen: one still, a 2x2 grid of stills, or the clip */
 .screen{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--deep);box-shadow:0 20px 40px -18px #000,inset 0 0 0 1px var(--line)}
 .screen img{display:block;width:100%;height:100%;object-fit:cover;background:var(--deep)}
@@ -158,7 +161,7 @@ nav a:hover{background:rgba(255,255,255,.08)}
 .vol input{flex:1;height:44px;accent-color:var(--acc);cursor:pointer;background:none}
 .steps{grid-column:1/-1;list-style:none;margin:0;padding:16px 20px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;border-bottom:1px solid var(--line)}
 .steps li{--c:var(--dim);display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 8px;border-radius:999px;font-size:14px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid transparent;opacity:.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.steps li.d-easy{--c:#1DB954}.steps li.d-medium{--c:#f5c542}.steps li.d-hard{--c:#ff8a3d}.steps li.d-expert{--c:#f3727f}.steps li.d-impossible{--c:#b98cff}
+.steps li.d-easy{--c:#ffc800}.steps li.d-medium{--c:#ffa51f}.steps li.d-hard{--c:#ff6b1a}.steps li.d-expert{--c:#f0413c}.steps li.d-impossible{--c:#b98cff}
 .steps li.now{opacity:1;background:var(--c);color:#000;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
 .steps li.won,.steps li.lost{opacity:.9;border-color:color-mix(in srgb,var(--c) 40%,transparent)}
 .steps li .mk{font-size:12px}.steps li .sh{display:none}
@@ -433,7 +436,7 @@ const IMG = 'https://image.tmdb.org/t/p/'
 const LEVELS = ['easy', 'medium', 'hard', 'expert', 'impossible']
 const DIFFS = { ramp: { name: 'Increasing' }, mixed: { name: 'Mixed' }, easy: { name: 'Easy' }, medium: { name: 'Medium' }, hard: { name: 'Hard' }, expert: { name: 'Expert' }, impossible: { name: 'Impossible' } }
 const SHORT = { easy: 'E', medium: 'M', hard: 'H', expert: 'X', impossible: 'I' }
-const LCOL = { easy: '#1DB954', medium: '#f5c542', hard: '#ff8a3d', expert: '#f3727f', impossible: '#b98cff' }
+const LCOL = { easy: '#ffc800', medium: '#ffa51f', hard: '#ff6b1a', expert: '#f0413c', impossible: '#b98cff' }
 const NOTES = {
   ramp: 'Easy → Impossible, one film each.',
   mixed: 'A random difficulty for each film.',
