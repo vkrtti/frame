@@ -416,7 +416,7 @@ nav a:hover{background:rgba(255,255,255,.08)}
 </main>
 
 <script>
-const BUILD = '20261221133839'
+const BUILD = '20261221134048'
 try {
   fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(h => {
     const m = h.match(/const BUILD = '(\d+)'/)
@@ -866,7 +866,7 @@ async function ensurePlayer() {
   try { await ytApi() } catch (e) { return setCover('error', e.message) }
   yt = new YT.Player('ytp', {
     host: 'https://www.youtube-nocookie.com', videoId: cur.clip.id,
-    playerVars: { controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1, rel: 0, start: cur.clip.start, origin: location.origin },
+    playerVars: { controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, playsinline: 1, rel: 0, start: cur.clip.start, origin: location.origin },
     events: {
       onReady: () => { ytReady = true; yt.setVolume(vol); yt.cueVideoById({ videoId: cur.clip.id, startSeconds: cur.clip.start }); setCover('idle') },
       onStateChange: e => { if (e.data === YT.PlayerState.PLAYING && clipState === 'starting') beginTimer() },
