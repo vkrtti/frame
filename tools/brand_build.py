@@ -51,8 +51,8 @@ sw = max(WW, 192) + 4; sh = 128 + 36 + 789 * ws + 4
 body = mark(W, x=(sw - 192) / 2) + wordmark(W, (sw - WW) / 2, 128 + 36 + 789 * ws)
 open(f'{B}/frame-stacked.svg', 'w').write(svg(f'0 0 {sw:.0f} {sh:.0f}', body))
 # site lockup (like Tenth): wordmark over the three-frame progress bar
-cw = (WW - 2 * 12) / 3; ch = cw / 1.5
-cells = ''.join(f'<path fill="{c}" fill-rule="evenodd" d="{frame_mark(x=i*(cw+12), y=WH+24, w=cw, h=ch, f=False)}"/>' for i, c in enumerate((GOLD, '#323232', '#323232')))
+NB = 5; bg = 10; cw = (WW - (NB - 1) * bg) / NB; ch = cw / 1.5  # one film frame per level
+cells = ''.join(f'<path fill="{c}" fill-rule="evenodd" d="{frame_mark(x=i*(cw+bg), y=WH+24, w=cw, h=ch, f=False)}"/>' for i, c in enumerate((GOLD,) + ('#323232',) * (NB - 1)))
 open(f'{B}/frame-wordmark-bar.svg', 'w').write(svg(f'0 0 {WW+4:.0f} {WH+24+ch:.0f}', wordmark(W, 0, WH) + cells))
 open(f'{B}/frame-wordmark.svg', 'w').write(svg(f'0 0 {WW+4:.0f} {WH:.0f}', wordmark(W, 0, WH)))
 print('cell aspect', round(cw / ch, 2), 'word width', round(WW))

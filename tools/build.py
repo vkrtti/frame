@@ -45,6 +45,7 @@ MIN_VOTES_NAMES = 80      # smaller films still appear in the guess list, so the
 MAX_PAGES = 500           # TMDB discover stops at page 500 (10,000 films)
 MIN_STILLS = 5
 MIN_CLIP_S = 30
+MIN_SHORT_S = 20          # shorts (anime only) run 15 to 60 s; a 10-second slice clear of the end card has to fit
 CLIPS_PER_FILM = 4
 REGION = 'FI'
 LEVELS = ['easy', 'medium', 'hard', 'expert', 'impossible']
@@ -204,7 +205,11 @@ def anime_uploads():
 
 
 SCENE_WORDS = re.compile(r'\b(clip|scene)\b', re.I)
-NOT_SCENE = re.compile(r'\b(trailer|teaser|opening|ending|episode|ep\.?\s*\d|preview|reaction|interview|behind the scenes|featurette|music video|cast|dub cast|announcement)\b', re.I)
+NOT_SCENE = re.compile(r'\b(trailer|teaser|opening|ending|episode|ep\.?\s*\d|preview|reaction|interview|behind the scenes|featurette|music video|cast|dub cast|announcement|fest|unboxed|breakdown|first look|re-?release|in theat(?:er|re)s (?:on|april|may)|premiere|performs)\b', re.I)
+
+
+# words in short-video captions that mean it is not a scene from the film
+NOT_SHORT = re.compile(r'\b(shirts?|merch|steelbook|edition|blu-?ray|4k|director|interview|theat(?:er|re)s?|tickets?|soup|facts?|fans?|cosplay|award|oscar|live on stage|films?|movies?|voice|dub|pre-?order|vinyl|soundtrack|royalty|irl|cameo|thanks|expo)\b', re.I)
 
 
 def match_anime(films, uploads):
@@ -213,6 +218,10 @@ def match_anime(films, uploads):
       "scene | FILM"                  the part after the last bar is the film
     Trailers are left out: their title cards name the film. The longest film title wins, so a sequel's
     clip never lands on the first film; two films with one name are skipped."""
+    tags = {}
+    for f in films:
+        tags.setdefault(norm(f['t']).replace(' ', ''), []).append(f)
+        tags.setdefault(re.sub(r'[^a-z0-9]', '', f['t'].lower()), []).append(f)
     names = {}
     for f in films:
         n = norm(f['t'])
@@ -234,6 +243,17 @@ def match_anime(films, uploads):
                 have = fs[0].setdefault('vids', [])
                 if vid not in have:
                     have.append(vid)
+            continue
+        # short vertical scenes tagged with one film: "Calcifer and Howl move the castle #howlsmovingcastle"
+        found = {f['id']: f for h in re.findall(r'#(\w+)', title) if len(h) > 4 for f in tags.get(h.lower(), [])}
+        if len(found) == 1 and not NOT_SHORT.search(re.sub(r'#\w+', '', title)):
+            next(iter(found.values())).setdefault('shorts', []).append(vid)
+    for f in films:
+        # more clips than any film gets means a TV series with the film's name
+        if len(f.get('vids', [])) > 12 and f['l'] == 'ja':
+            f['vids'] = []
+        # shorts only fill in when there are not enough proper clips
+        f['shorts'] = f.get('shorts', [])[:12]
 
 
 def details(fid):
@@ -258,7 +278,7 @@ def check_videos(ids):
             if REGION in rr.get('blocked', []) or ('allowed' in rr and REGION not in rr['allowed']):
                 continue
             secs = iso_secs(cd.get('duration'))
-            if secs >= MIN_CLIP_S:
+            if secs >= MIN_SHORT_S:
                 ok[v['id']] = secs
         print(f'\r  clips checked: {min(i + 50, len(ids))}/{len(ids)}', end='', flush=True)
     print()
@@ -356,13 +376,14 @@ def main():
     anime = [f for f in films if f['l'] == 'ja' and f['v'] >= MIN_VOTES_PLAY]
     before = {f['id'] for f in matched}
     match_anime(anime, anime_uploads())
-    matched += [f for f in anime if f.get('vids') and f['id'] not in before]
+    matched += [f for f in anime if (f.get('vids') or f['shorts']) and f['id'] not in before]
     print(f'  {sum(1 for f in matched if f["l"] == "ja")} anime films have clips (Movieclips, GKIDS, Crunchyroll)')
 
     print('4/5 checking clips (embeddable, not blocked in Finland)')
-    ok = check_videos(sorted({v for f in matched for v in f['vids']}))
+    ok = check_videos(sorted({v for f in matched for v in f.get('vids', []) + f.get('shorts', [])}))
     for f in matched:
-        f['c'] = [[v, ok[v]] for v in f['vids'] if v in ok][:CLIPS_PER_FILM]
+        f['c'] = ([[v, ok[v]] for v in f.get('vids', []) if ok.get(v, 0) >= MIN_CLIP_S] +
+                  [[v, ok[v], 1] for v in f.get('shorts', []) if v in ok])[:CLIPS_PER_FILM]  # third value 1 = vertical short
     matched = [f for f in matched if f['c']]
     print(f'  {len(matched)} films have a working clip')
 

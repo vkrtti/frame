@@ -15,10 +15,10 @@
 <meta property="og:image:alt" content="The Frame logo: the word frame over a bar of three steps">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Frame — name the film from one frame">
-<meta property="og:description" content="One still, then four, then a 10-second clip. Daily 5, runs, Unlimited and genre games.">
+<meta property="og:description" content="One still, the studio, four more stills, a 10-second clip, the director. Daily 5, runs, Unlimited and genre games.">
 <meta property="og:type" content="website">
 <title>Frame — film guessing game</title>
-<meta name="description" content="Name the film from a single frame. Then four frames, then a 10-second clip. Daily 5, Unlimited and genre games.">
+<meta name="description" content="Name the film from a single frame, with up to four more clues. Daily 5, Unlimited and genre games.">
 <link rel="preload" href="fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/poppins-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -47,13 +47,13 @@ button{cursor:pointer;border:0;background:none}
 .topbar.scrolled{border-bottom-color:var(--line)}
 [id]{scroll-margin-top:96px}
 header{display:flex;align-items:center;gap:16px;padding:14px 0}
-.logo{--s:21px;display:flex;flex-direction:column;gap:calc(var(--s)*.5);flex:none;color:inherit;text-decoration:none;border-radius:8px;padding:2px}.logo:hover{opacity:.85}
-/* the logo: the word frame over a bar of three steps (one frame, four frames, the clip).
+.logo{--s:21px;display:flex;flex-direction:column;gap:calc(var(--s)*.35);flex:none;color:inherit;text-decoration:none;border-radius:8px;padding:2px}.logo:hover{opacity:.85}
+/* the logo: the word frame over a bar of film frames, one per level.
    In the header the bar is live: steps light up as the round opens, in the round's difficulty colour */
 .wm{display:block;height:var(--s);width:auto;fill:currentColor}
-.fbar{display:flex;gap:calc(var(--s)*.2);height:calc(var(--s)*.74)}
+.fbar{display:flex;gap:calc(var(--s)*.12)}
 /* each step is one frame of film, like the logo: sprocket holes along the top and bottom */
-.fbar i{position:relative;flex:1;border-radius:calc(var(--s)*.07);background-color:#323232;transition:background-color .4s}
+.fbar i{position:relative;flex:1;aspect-ratio:3/2;border-radius:calc(var(--s)*.07);background-color:#323232;transition:background-color .4s}
 .fbar i::before,.fbar i::after{content:"";position:absolute;left:7%;right:7%;height:9%;top:7%;background:linear-gradient(90deg,var(--bg) 0 58%,transparent 58%) 0 0/calc(100%/6.6) 100% repeat-x;border-radius:1px}
 .fbar i::after{top:auto;bottom:7%}
 .fbar i.on{background-color:var(--lc,var(--acc))}
@@ -94,15 +94,16 @@ nav a:hover{background:rgba(255,255,255,.08)}
 .btn.alt{min-height:52px;padding:0 22px;font-size:16px;border-color:var(--acc);color:var(--ink)}
 .ghost.inl{margin:0 0 0 4px}
 .ghost{display:inline-block;margin:12px 0 0 18px;color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.35)}
-.art{--s:clamp(64px,9vw,118px);position:relative;margin:0;justify-self:start;display:flex;flex-direction:column;gap:calc(var(--s)*.5);color:var(--ink)}
+.art{--s:clamp(64px,9vw,118px);position:relative;margin:0;justify-self:start;display:flex;flex-direction:column;gap:calc(var(--s)*.3);color:var(--ink)}
 .art .wm{height:var(--s)}
-.art .fbar{height:calc(var(--s)*.74)}
-/* one loop of the game: frame, four frames, clip, through Easy to Impossible */
+/* one loop of the game: the five levels, through Easy to Impossible */
 .art .fbar i{animation:step 15s infinite}
-.art .fbar i:nth-child(2){animation-name:step2}.art .fbar i:nth-child(3){animation-name:step3}
-@keyframes step{0%,100%{background:#ffc800}20%{background:#ffa51f}40%{background:#ff6b1a}60%{background:#f0413c}80%{background:#b98cff}}
-@keyframes step2{0%,6%{background:#323232}7%,19%{background:#ffc800}20%,26%{background:#323232}27%,39%{background:#ffa51f}40%,46%{background:#323232}47%,59%{background:#ff6b1a}60%,66%{background:#323232}67%,79%{background:#f0413c}80%,86%{background:#323232}87%,99%{background:#b98cff}100%{background:#323232}}
-@keyframes step3{0%,12%{background:#323232}13%,19%{background:#ffc800}20%,32%{background:#323232}33%,39%{background:#ffa51f}40%,52%{background:#323232}53%,59%{background:#ff6b1a}60%,72%{background:#323232}73%,79%{background:#f0413c}80%,92%{background:#323232}93%,99%{background:#b98cff}100%{background:#323232}}
+.art .fbar i:nth-child(2){animation-name:step2}.art .fbar i:nth-child(3){animation-name:step3}.art .fbar i:nth-child(4){animation-name:step4}.art .fbar i:nth-child(5){animation-name:step5}
+@keyframes step{0%,19%{background:#ffc800}20%,39%{background:#ffa51f}40%,59%{background:#ff6b1a}60%,79%{background:#f0413c}80%,99%{background:#b98cff}100%{background:#ffc800}}
+@keyframes step2{0%,3%{background:#323232}4%,19%{background:#ffc800}20%,23%{background:#323232}24%,39%{background:#ffa51f}40%,43%{background:#323232}44%,59%{background:#ff6b1a}60%,63%{background:#323232}64%,79%{background:#f0413c}80%,83%{background:#323232}84%,99%{background:#b98cff}100%{background:#323232}}
+@keyframes step3{0%,7%{background:#323232}8%,19%{background:#ffc800}20%,27%{background:#323232}28%,39%{background:#ffa51f}40%,47%{background:#323232}48%,59%{background:#ff6b1a}60%,67%{background:#323232}68%,79%{background:#f0413c}80%,87%{background:#323232}88%,99%{background:#b98cff}100%{background:#323232}}
+@keyframes step4{0%,11%{background:#323232}12%,19%{background:#ffc800}20%,31%{background:#323232}32%,39%{background:#ffa51f}40%,51%{background:#323232}52%,59%{background:#ff6b1a}60%,71%{background:#323232}72%,79%{background:#f0413c}80%,91%{background:#323232}92%,99%{background:#b98cff}100%{background:#323232}}
+@keyframes step5{0%,15%{background:#323232}16%,19%{background:#ffc800}20%,35%{background:#323232}36%,39%{background:#ffa51f}40%,55%{background:#323232}56%,59%{background:#ff6b1a}60%,75%{background:#323232}76%,79%{background:#f0413c}80%,95%{background:#323232}96%,99%{background:#b98cff}100%{background:#323232}}
 #msg{min-height:24px;margin-top:16px;font-size:14px;color:var(--dim)}
 #msg.err{color:var(--bad)}
 .busy{position:relative;cursor:progress!important;opacity:1!important}
@@ -145,15 +146,21 @@ nav a:hover{background:rgba(255,255,255,.08)}
 .cnote{position:absolute;left:0;right:0;bottom:12px;font-size:13px;color:var(--dim)}
 .len{font-weight:800;font-size:40px;line-height:1}
 .len small{display:block;font-weight:500;font-size:14px;color:var(--dim);margin-top:6px}
-/* the three steps, like Tenth's timeline: one dot per step */
-.track{width:100%;max-width:380px}
-.lad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+/* the five levels, like Tenth's timeline: one dot per step */
+.track{width:100%;max-width:500px}
+.lad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.clues{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.clues:empty{display:none}
+.clues div{display:flex;align-items:baseline;gap:10px;padding:8px 16px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);text-align:left}
+.clues span{font-size:13px;color:var(--dim)}.clues b{font-weight:600;font-size:16px;line-height:1.3}
+.clues .new{border-color:var(--acc);background:rgba(255,200,0,.1)}
+
 .lad button{min-height:40px;padding:0 8px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim);display:flex;align-items:center;justify-content:center;gap:7px}
 .lad button::before{content:"";width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);flex:none}
 .lad button:disabled{opacity:.45;cursor:default}
 .lad button.miss::before{background:var(--bad)}.lad button.skip::before{background:var(--dim)}.lad button.win::before{background:var(--acc)}
 .lad button.cur::before{background:var(--acc);box-shadow:0 0 0 3px rgba(255,200,0,.25)}
 .lad button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+@media(max-width:600px){.lad{gap:4px}.lad button{flex-direction:column;gap:5px;font-size:12px;white-space:nowrap;letter-spacing:-.01em;padding:7px 2px;border-radius:12px;min-height:48px}}
 .pool{font-size:13px;color:var(--dim)}
 .pool a{color:var(--ink)}
 .vol{display:flex;align-items:center;gap:10px;color:var(--dim);width:100%;max-width:240px}
@@ -279,7 +286,7 @@ nav a:hover{background:rgba(255,255,255,.08)}
 
 <div class="topbar" id="topbar"><div class="wrap">
 <header>
-  <a class="logo" href="./" id="logoHome" aria-label="Frame, back to the main page"><svg class="wm" viewBox="0 0 WM_W 60" aria-hidden="true" focusable="false"><path d="WM_PATH"/></svg><span class="fbar" id="logoBar" aria-hidden="true"><i class="on"></i><i></i><i></i></span></a>
+  <a class="logo" href="./" id="logoHome" aria-label="Frame, back to the main page"><svg class="wm" viewBox="0 0 WM_W 60" aria-hidden="true" focusable="false"><path d="WM_PATH"/></svg><span class="fbar" id="logoBar" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></span></a>
   <nav aria-label="Sections"><a href="#top">Play</a><a href="#pick">Categories</a><a href="#stats">Stats</a></nav>
   <div class="hstats"><div class="streak tnum hide" id="hPtsBox" aria-live="polite">Points <b id="hPts">0</b></div><div class="streak tnum">Streak <b id="hStreak">0</b></div></div>
 </header>
@@ -288,9 +295,9 @@ nav a:hover{background:rgba(255,255,255,.08)}
 <main class="wrap" id="top">
 <section class="hero" id="home">
   <div class="htop">
-    <h1 class="art"><span class="hide-vis">Frame: name the film from a single frame</span><svg class="wm" viewBox="0 0 WM_W 60" aria-hidden="true" focusable="false"><path d="WM_PATH"/></svg><span class="fbar" aria-hidden="true"><i></i><i></i><i></i></span></h1>
+    <h1 class="art"><span class="hide-vis">Frame: name the film from a single frame</span><svg class="wm" viewBox="0 0 WM_W 60" aria-hidden="true" focusable="false"><path d="WM_PATH"/></svg><span class="fbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h1>
     <div class="hdaily">
-      <p class="lead">One frame is all you get at first. Name the film, or skip to see four more frames, then a 10-second clip.</p>
+      <p class="lead">One frame is all you get at first. Name the film, or skip for the next clue: the studio, four more frames, a 10-second clip and finally the director.</p>
       <p class="unlh">Daily 5: the same five films for everyone today</p>
       <p class="dnote" id="dailyNote">Easy → Impossible. New films every day at midnight, Helsinki time. One go per day.</p>
       <div class="modes"><button class="split" id="playDaily"><span id="dailyBtn">Play today's 5</span><em aria-hidden="true">›</em></button></div>
@@ -308,7 +315,7 @@ nav a:hover{background:rgba(255,255,255,.08)}
         <button data-d="expert" aria-pressed="false">Expert</button>
         <button data-d="impossible" aria-pressed="false">Impossible</button>
       </div>
-      <p class="dnote"><span id="runNote"></span> Every film: 1 frame → 4 frames → 10 s clip.</p>
+      <p class="dnote"><span id="runNote"></span> Every film: 1 frame → studio → 4 frames → 10 s clip → director.</p>
       <div class="modes"><button class="btn alt" id="playRun">Start a 5-film run</button></div>
     </div>
     <div class="unl card">
@@ -337,8 +344,9 @@ nav a:hover{background:rgba(255,255,255,.08)}
       <div class="four hide" id="sFour"><img alt="Frame 2"><img alt="Frame 3"><img alt="Frame 4"><img alt="Frame 5"></div>
       <div class="clip hide" id="sClip"><div class="yt"><div id="ytp"></div></div><div class="cover" id="cover"><button class="pb" id="clipPlay" type="button"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></i><span id="clipPlayT">Play 10 s</span></button><span class="cnote" id="clipNote"></span><span class="cbar" id="cbar"></span></div></div>
     </div>
-    <div class="len tnum" id="stageInfo">1 frame<small>Attempt 1 of 3</small></div>
-    <div class="track"><div class="lad" id="lad" role="group" aria-label="Look again"><button type="button" data-s="0">1 frame</button><button type="button" data-s="1">4 frames</button><button type="button" data-s="2">Clip</button></div></div>
+    <div class="len tnum" id="stageInfo">1 frame<small>Attempt 1 of 5</small></div>
+    <div class="clues" id="clues" aria-live="polite"></div>
+    <div class="track"><div class="lad" id="lad" role="group" aria-label="Look again"><button type="button" data-s="0">1 frame</button><button type="button" data-s="1">Studio</button><button type="button" data-s="2">4 frames</button><button type="button" data-s="3">Clip</button><button type="button" data-s="4">Director</button></div></div>
     <button class="btn skip2" id="skip2" type="button">Skip</button>
     <label class="vol hide" id="volBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="hide">Volume</span><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></label>
     <div class="pool"><span id="poolInfo"></span> · <a href="#" id="change">End game</a></div>
@@ -443,8 +451,9 @@ const NOTES = {
   easy: 'The best-known films.', medium: 'Well-known films.', hard: 'Films most people have heard of.',
   expert: 'For people who watch a lot.', impossible: 'Deep cuts and cult films.'
 }
-const STAGES = ['1 frame', '4 frames', '10 s clip'], TRIES = 3, CLIP_S = 10, ROUNDS = 5
-const PTS = [100, 67, 33]
+// five levels: one frame, the studio, four more frames, the clip, the director
+const STAGES = ['1 frame', 'Studio', '4 frames', '10 s clip', 'Director'], TRIES = STAGES.length, S_STUDIO = 1, S_FOUR = 2, S_CLIP = 3, S_DIRECTOR = 4, CLIP_S = 10, ROUNDS = 5
+const PTS = [100, 80, 60, 40, 20]
 const store = {
   get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v } catch { return d } },
   put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
@@ -470,7 +479,7 @@ async function loadDB() {
   const r = await fetch('movies.json', { cache: 'no-cache' })
   if (!r.ok) throw new Error('The film list is not built yet. Check back soon.')
   DB = await r.json()
-  FILMS = DB.films.map((a, i) => ({ id: a[0], title: a[1], year: a[2], lvl: LEVELS[a[3]], g: a[4], poster: a[5], stills: a[6], clips: a[7], lang: a[8] || 'en', rank: i }))
+  FILMS = DB.films.map((a, i) => ({ id: a[0], title: a[1], year: a[2], lvl: LEVELS[a[3]], g: a[4], poster: a[5], stills: a[6], clips: a[7], lang: a[8] || 'en', studio: a[9] || '', director: a[10] || '', rank: i }))
   FILMS.forEach(f => BYID.set(f.id, f))
   const seen = new Set()
   for (const [t, y] of [...FILMS.map(f => [f.title, f.year]), ...(DB.names || [])]) {
@@ -679,24 +688,24 @@ function newRound() {
 
 function framesOf(f) {
   const yt = []
-  for (const k of [2, 1, 3]) for (const c of f.clips) yt.push({ yt: true, src: 'https://i.ytimg.com/vi/' + c[0] + '/sd' + k + '.jpg', alt: 'https://i.ytimg.com/vi/' + c[0] + '/hq' + k + '.jpg' })
+  for (const k of [2, 1, 3]) for (const c of f.clips) if (!c[2]) yt.push({ yt: true, src: 'https://i.ytimg.com/vi/' + c[0] + '/sd' + k + '.jpg', alt: 'https://i.ytimg.com/vi/' + c[0] + '/hq' + k + '.jpg' })
   const tm = [...f.stills].reverse().map(p => ({ src: p }))
   return [...yt, ...tm]
 }
 function showStage(s) {
   viewS = s
-  $('sOne').classList.toggle('hide', s !== 0)
-  $('sFour').classList.toggle('hide', s !== 1)
-  $('sClip').classList.toggle('hide', s !== 2)
-  $('volBox').classList.toggle('hide', s !== 2)
-  if (s === 1) $('sFour').querySelectorAll('img').forEach(im => { if (!im.src) im.src = im.dataset.src })
-  if (s === 2) ensurePlayer()
+  // the studio level keeps the first frame on screen, the director level the four frames
+  const pic = s <= S_STUDIO ? 'sOne' : s === S_CLIP ? 'sClip' : 'sFour'
+  for (const id of ['sOne', 'sFour', 'sClip']) $(id).classList.toggle('hide', id !== pic)
+  $('volBox').classList.toggle('hide', s !== S_CLIP)
+  if (pic === 'sFour') $('sFour').querySelectorAll('img').forEach(im => { if (!im.src) im.src = im.dataset.src })
+  if (s === S_CLIP) ensurePlayer()
   else pauseClip()
-  const el = s === 0 ? $('sOne') : s === 1 ? $('sFour') : $('sClip'); fx(el, 'fadein')
+  fx($(pic), 'fadein')
   renderLad()
 }
 function renderLad() {
-  const open = done ? 2 : stage
+  const open = done ? TRIES - 1 : stage
   $('lad').querySelectorAll('button').forEach((b, k) => {
     b.disabled = k > open
     b.setAttribute('aria-pressed', k === viewS)
@@ -709,8 +718,20 @@ $('sFour').querySelectorAll('img').forEach(im => im.onclick = () => {
   const on = !im.classList.contains('big'); $('sFour').querySelectorAll('img').forEach(x => x.classList.remove('big')); if (on) im.classList.add('big')
 })
 
+// word clues stay on screen once opened
+function renderClues() {
+  const box = $('clues'); box.innerHTML = ''
+  for (const [at, label, val] of [[S_STUDIO, 'Studio', cur.studio], [S_DIRECTOR, 'Director', cur.director]]) {
+    if (!done && stage < at) continue
+    const d = document.createElement('div'); if (!done && stage === at) d.className = 'new land'
+    const a = document.createElement('span'); a.textContent = label
+    const b = document.createElement('b'); b.textContent = val || 'Not listed for this film'
+    d.append(a, b); box.append(d)
+  }
+}
 function render() {
-  const s = Math.min(stage, 2)
+  const s = Math.min(stage, TRIES - 1)
+  renderClues()
   $('stageInfo').innerHTML = ''
   $('stageInfo').append(done ? (hist.some(h => h.cls === 'win') ? 'Got it' : 'The answer') : STAGES[s])
   const sm = document.createElement('small'); sm.textContent = done ? (cur.title + ' (' + cur.year + ')') : 'Attempt ' + (s + 1) + ' of ' + TRIES + ' · ' + PTS[s] + ' pts'
@@ -727,9 +748,9 @@ function render() {
     if (h && h.tag) { const tg = document.createElement('span'); tg.className = 'tag'; tg.textContent = h.tag; li.append(tg) }
     g.append(li)
   }
-  $('skip').textContent = $('skip2').textContent = stage >= 2 ? 'Skip (reveal)' : 'Skip · show ' + STAGES[stage + 1]
+  $('skip').textContent = $('skip2').textContent = stage >= TRIES - 1 ? 'Skip (reveal)' : 'Skip · show ' + STAGES[stage + 1].replace(/^[SD]/, c => c.toLowerCase())
   $('skip2').classList.toggle('off', done)
-  setLogo(done ? 3 : stage + 1, LCOL[curDiff])
+  setLogo(done ? TRIES : stage + 1, LCOL[curDiff])
   renderLad()
 }
 
@@ -772,7 +793,7 @@ function advance(cls, text, tag) {
   if (stage >= TRIES - 1) return finish(false)
   stage++
   render(); showStage(stage)
-  if (stage === 2) $('clipPlay').focus({ preventScroll: true })
+  if (stage === S_CLIP) $('clipPlay').focus({ preventScroll: true })
 }
 function submitGuess() {
   if (done) return
@@ -815,7 +836,7 @@ function finish(win, gave) {
   $('next').focus({ preventScroll: true })
 }
 $('next').onclick = () => { stopClip(); newRound() }
-$('full').onclick = () => { showStage(2); playClip() }
+$('full').onclick = () => { showStage(S_CLIP); playClip() }
 
 // suggestions: every guessable film, best known first
 function searchNames(q) {
@@ -959,12 +980,12 @@ function showSummary() {
     const img = document.createElement('img'); img.src = r.f.poster ? IMG + 'w92' + r.f.poster : ''; img.alt = ''
     const d = document.createElement('div'); d.className = 's'
     const b = document.createElement('b'); b.textContent = r.f.title + ' (' + r.f.year + ')'
-    const sp = document.createElement('span'); sp.textContent = (cfgDiff !== r.d ? DIFFS[r.d].name + ' · ' : '') + (r.win ? (r.tries === 1 ? 'One frame' : r.tries === 2 ? 'Four frames' : 'From the clip') : r.gave ? 'Gave up' : 'Missed')
+    const sp = document.createElement('span'); sp.textContent = (cfgDiff !== r.d ? DIFFS[r.d].name + ' · ' : '') + (r.win ? ['One frame', 'With the studio', 'Four frames', 'From the clip', 'With the director'][r.tries - 1] : r.gave ? 'Gave up' : 'Missed')
     d.append(b, sp)
     const pt = document.createElement('span'); pt.className = 'pts tnum'; pt.textContent = '+' + r.pts
     li.append(img, d, pt); $('sumList').append(li)
   })
-  view('summary'); setLogo(3, 'var(--acc)')
+  view('summary'); setLogo(TRIES, 'var(--acc)')
   const el = $('sumPts'), t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700
   const up = now => { const k = dur ? Math.min(1, (now - t0) / dur) : 1; el.textContent = Math.round(pts * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(up) }
   requestAnimationFrame(up)
