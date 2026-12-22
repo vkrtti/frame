@@ -7,7 +7,7 @@ Needs two free keys as environment variables:
 
 Steps
   1. Read every upload of the Movieclips YouTube channel and parse the film and year from each title.
-  2. Ask TMDB for English-language films with enough votes to be known (most voted first).
+  2. Ask TMDB for English-language films with enough votes to be known (most voted first), plus Japanese animated films (anime).
   3. Match clips to films by title + year.
   4. Check each clip with the YouTube API: public, embeddable, not age-restricted, not blocked in Finland,
      long enough for a 10-second slice. Films without a working clip are dropped.
@@ -201,17 +201,18 @@ def check_videos(ids):
     return ok
 
 
-def english_films():
+def english_films(lang='en', **extra):
+    """Films in one original language, most voted first. Titles come in English (en-US), as Movieclips uses them."""
     films, page, total = [], 1, 1
     while page <= min(total, MAX_PAGES):
-        d = tmdb('/discover/movie', with_original_language='en', sort_by='vote_count.desc',
-                 **{'vote_count.gte': MIN_VOTES_NAMES}, include_adult='false', page=page, language='en-US')
+        d = tmdb('/discover/movie', with_original_language=lang, sort_by='vote_count.desc',
+                 **{'vote_count.gte': MIN_VOTES_NAMES}, include_adult='false', page=page, language='en-US', **extra)
         total = d.get('total_pages', 1)
         for f in d.get('results', []):
             y = (f.get('release_date') or '')[:4]
             if f.get('title') and y.isdigit():
                 films.append(dict(id=f['id'], t=f['title'], y=int(y), g=f.get('genre_ids', []),
-                                  v=f.get('vote_count', 0), p=f.get('poster_path') or ''))
+                                  v=f.get('vote_count', 0), p=f.get('poster_path') or '', l=lang))
         print(f'\r  TMDB films read: {len(films)}', end='', flush=True)
         page += 1
     print()
@@ -271,6 +272,10 @@ def main():
 
     print('2/5 TMDB English films')
     films = english_films()
+    # anime: Japanese animated films (English titles), shown as their own category in the game
+    seen = {f['id'] for f in films}
+    films += [f for f in english_films('ja', with_genres='16') if f['id'] not in seen]
+    films.sort(key=lambda f: -f['v'])
     names = [[f['t'], f['y']] for f in films]
 
     print('3/5 matching')
@@ -314,8 +319,8 @@ def main():
         'built': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
         'genres': genres,
         'levels': LEVELS,
-        # [id, title, year, level index, genre ids, poster, stills, [[clip id, seconds], ...]]
-        'films': [[f['id'], f['t'], f['y'], LEVELS.index(f['lvl']), f['g'], f['p'], f['f'], f['c']] for f in playable],
+        # [id, title, year, level index, genre ids, poster, stills, [[clip id, seconds], ...], original language]
+        'films': [[f['id'], f['t'], f['y'], LEVELS.index(f['lvl']), f['g'], f['p'], f['f'], f['c'], f['l']] for f in playable],
         'names': names,
     }
     json.dump(out, open(os.path.join(ROOT, 'movies.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
