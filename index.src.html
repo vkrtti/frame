@@ -690,7 +690,8 @@ function framesOf(f) {
   const yt = []
   for (const k of [2, 1, 3]) for (const c of f.clips) if (!c[2]) yt.push({ yt: true, src: 'https://i.ytimg.com/vi/' + c[0] + '/sd' + k + '.jpg', alt: 'https://i.ytimg.com/vi/' + c[0] + '/hq' + k + '.jpg' })
   const tm = [...f.stills].reverse().map(p => ({ src: p }))
-  return [...yt, ...tm]
+  // distributor clips of anime films can open or end on a title card, so those films use TMDB stills only
+  return f.lang === 'ja' ? tm : [...yt, ...tm]
 }
 function showStage(s) {
   viewS = s
