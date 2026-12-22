@@ -37,6 +37,8 @@ TMDB_KEY = os.environ.get('TMDB_KEY', '').strip()
 YT_KEY = os.environ.get('YT_KEY', '').strip()
 MOVIECLIPS_HANDLE = '@MOVIECLIPS'
 MOVIECLIPS_ID = 'UC3gNmTGu-TTbFPpfSs5kNkg'
+# anime films are barely on Movieclips; these official channels post English clips of them
+ANIME_CHANNELS = [('GKIDS', ['@GKIDSfilms', '@GKIDS']), ('Crunchyroll', ['@Crunchyroll', '@crunchyroll'])]
 MIN_VOTES_PLAY = 300      # a film must be this well known to be asked
 MIN_VOTES_NAMES = 80      # smaller films still appear in the guess list, so the list gives nothing away
 MAX_PAGES = 500           # TMDB discover stops at page 500 (10,000 films)
@@ -180,6 +182,79 @@ def movieclips_uploads():
     return list(clips.items())
 
 
+def channel_id(name, handles, cache):
+    if cache.get(name):
+        return cache[name]
+    for h in handles:
+        items = yt('channels', part='id', forHandle=h).get('items')
+        if items:
+            cache[name] = items[0]['id']
+            return cache[name]
+    # last resort (100 units, once): search for the channel by name
+    items = yt('search', part='snippet', type='channel', q=name, maxResults=1).get('items')
+    if items:
+        cache[name] = items[0]['snippet']['channelId']
+    return cache.get(name)
+
+
+def anime_uploads():
+    """Clip titles from the official anime channels (newest 20,000 uploads each), cached between builds."""
+    try:
+        cache = json.load(open(CACHE))
+    except (OSError, ValueError):
+        cache = {}
+    ids, clips = cache.get('anime_channels', {}), cache.get('anime', {})
+    for name, handles in ANIME_CHANNELS:
+        cid = channel_id(name, handles, ids)
+        if not cid:
+            print(f'  {name}: channel not found, skipped')
+            continue
+        ch = yt('channels', part='contentDetails', id=cid).get('items') or []
+        if not ch:
+            continue
+        before = len(clips)
+        playlist_items(ch[0]['contentDetails']['relatedPlaylists']['uploads'], clips)
+        print(f'  {name}: {len(clips) - before} new uploads, quota used {QUOTA["used"]}')
+    cache['anime_channels'], cache['anime'] = ids, clips
+    json.dump(cache, open(CACHE, 'w'), separators=(',', ':'))
+    return clips
+
+
+SCENE_WORDS = re.compile(r'\b(clip|scene)\b', re.I)
+NOT_SCENE = re.compile(r'\b(trailer|teaser|opening|ending|episode|ep\.?\s*\d|preview|reaction|interview|behind the scenes|featurette|music video|cast|dub cast|announcement)\b', re.I)
+
+
+def match_anime(films, uploads):
+    """An anime clip matches a film when its title starts with the film's title and says clip or scene
+    (trailers are left out: their title cards name the film)."""
+    by_title = {}
+    for vid, title in uploads.items():
+        if SCENE_WORDS.search(title) and not NOT_SCENE.search(title):
+            by_title.setdefault(norm(title), []).append(vid)
+    names = {}
+    for f in films:
+        n = norm(f['t'])
+        if len(n) >= 3:
+            names.setdefault(n, []).append(f)
+    for t, vids in by_title.items():
+        hits = [n for n in names if t == n or t.startswith(n + ' ')]
+        if not hits:
+            continue
+        # the longest title wins, so a sequel's clip never lands on the first film; two films with one name: skip
+        fs = names[max(hits, key=len)]
+        if len(fs) == 1:
+            have = fs[0].setdefault('vids', [])
+            have += [v for v in vids if v not in have]
+
+
+def details(fid):
+    """Studio (the first production company TMDB lists) and director(s), for the studio and director clues."""
+    d = tmdb(f'/movie/{fid}', append_to_response='credits', language='en-US')
+    studio = (d.get('production_companies') or [{}])[0].get('name', '')
+    directors = [c['name'] for c in d.get('credits', {}).get('crew', []) if c.get('job') == 'Director']
+    return studio, ', '.join(dict.fromkeys(directors))
+
+
 def check_videos(ids):
     ok = {}
     for i in range(0, len(ids), 50):
@@ -286,9 +361,14 @@ def main():
         n = norm(f['t'])
         vids = clips.get((n, f['y'])) or clips.get((n, f['y'] - 1)) or clips.get((n, f['y'] + 1))
         if vids:
-            f['vids'] = vids
+            f['vids'] = list(vids)
             matched.append(f)
     print(f'  {len(matched)} films have Movieclips scenes')
+    anime = [f for f in films if f['l'] == 'ja' and f['v'] >= MIN_VOTES_PLAY]
+    before = {f['id'] for f in matched}
+    match_anime(anime, anime_uploads())
+    matched += [f for f in anime if f.get('vids') and f['id'] not in before]
+    print(f'  {sum(1 for f in matched if f["l"] == "ja")} anime films have clips (Movieclips, GKIDS, Crunchyroll)')
 
     print('4/5 checking clips (embeddable, not blocked in Finland)')
     ok = check_videos(sorted({v for f in matched for v in f['vids']}))
@@ -303,6 +383,10 @@ def main():
             f['f'] = s
     playable = [f for f in matched if len(f['f']) >= MIN_STILLS]
     print(f'  {len(playable)} films have {MIN_STILLS}+ textless stills')
+    print('   studios and directors')
+    with ThreadPoolExecutor(8) as ex:
+        for f, (st, di) in zip(playable, ex.map(lambda f: details(f['id']), playable)):
+            f['st'], f['di'] = st, di
 
     playable.sort(key=lambda f: (-f['v'], f['id']))
     n, edges, acc = len(playable), [], 0
@@ -319,8 +403,8 @@ def main():
         'built': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
         'genres': genres,
         'levels': LEVELS,
-        # [id, title, year, level index, genre ids, poster, stills, [[clip id, seconds], ...], original language]
-        'films': [[f['id'], f['t'], f['y'], LEVELS.index(f['lvl']), f['g'], f['p'], f['f'], f['c'], f['l']] for f in playable],
+        # [id, title, year, level index, genre ids, poster, stills, [[clip id, seconds], ...], original language, studio, director]
+        'films': [[f['id'], f['t'], f['y'], LEVELS.index(f['lvl']), f['g'], f['p'], f['f'], f['c'], f['l'], f['st'], f['di']] for f in playable],
         'names': names,
     }
     json.dump(out, open(os.path.join(ROOT, 'movies.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
