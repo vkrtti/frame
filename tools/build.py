@@ -256,10 +256,35 @@ def match_anime(films, uploads):
         f['shorts'] = f.get('shorts', [])[:12]
 
 
+# Studios people recognise, best clue first. Within a group TMDB's own order decides.
+STUDIO_TIERS = [re.compile('^(' + t + r')\b', re.I) for t in (
+    # brands with a style of their own
+    r'pixar|marvel studios|studio ghibli|walt disney animation|walt disney feature animation|walt disney productions|'
+    r'dreamworks animation|illumination|lucasfilm|aardman|laika|blue sky studios|dc studios|dc films|sony pictures animation|'
+    r'madhouse|toei animation|ufotable|comix wave films|mappa|bones|wit studio|production i\.g|studio chizu|trigger',
+    # the big studios
+    r'warner bros\. pictures|warner bros\.?$|warner bros\. entertainment|warner bros\. animation|universal pictures|paramount pictures|paramount$|'
+    r'20th century fox|20th century studios|twentieth century fox|columbia pictures|walt disney pictures|metro-goldwyn-mayer|'
+    r'new line cinema|dreamworks pictures|dreamworks|united artists|tristar pictures|lionsgate|netflix|amazon mgm|apple studios|sony pictures',
+    # well-known smaller ones
+    r'miramax|a24|touchstone pictures|focus features|searchlight pictures|fox searchlight|orion pictures|blumhouse|summit entertainment|'
+    r'dimension films|screen gems|hollywood pictures|working title|castle rock|legendary pictures|rko radio|hammer film|carolco|'
+    r'the weinstein company|studiocanal|plan b|amblin entertainment|bad robot|happy madison|nickelodeon movies|bbc film|film4|gaumont|toho')]
+
+
+def pick_studio(names):
+    """The most recognisable of a film's companies, or the first one TMDB lists."""
+    for tier in STUDIO_TIERS:
+        for n in names:
+            if tier.match(n.strip()):
+                return n.strip()
+    return names[0].strip() if names else ''
+
+
 def details(fid):
-    """Studio (the first production company TMDB lists) and director(s), for the studio and director clues."""
+    """Studio (the most recognisable company TMDB lists) and director(s), for the studio and director clues."""
     d = tmdb(f'/movie/{fid}', append_to_response='credits', language='en-US')
-    studio = (d.get('production_companies') or [{}])[0].get('name', '')
+    studio = pick_studio([c['name'] for c in d.get('production_companies') or [] if c.get('name')])
     directors = [c['name'] for c in d.get('credits', {}).get('crew', []) if c.get('job') == 'Director']
     return studio, ', '.join(dict.fromkeys(directors))
 
