@@ -38,7 +38,8 @@ YT_KEY = os.environ.get('YT_KEY', '').strip()
 MOVIECLIPS_HANDLE = '@MOVIECLIPS'
 MOVIECLIPS_ID = 'UC3gNmTGu-TTbFPpfSs5kNkg'
 # anime films are barely on Movieclips; these official channels post English clips of them
-ANIME_CHANNELS = [('GKIDS', ['@GKIDSfilms', '@GKIDS']), ('Crunchyroll', ['@Crunchyroll', '@crunchyroll'])]
+# (checked by hand: the handle @GKIDSfilms is an old side channel, GKIDS Films is @gkidstv)
+ANIME_CHANNELS = [('GKIDS Films', 'UCb9ME2w6Y_4jChUVlWdltVg'), ('Crunchyroll', 'UC6pGDc4bFGD1_36IKv3FnYg')]
 MIN_VOTES_PLAY = 300      # a film must be this well known to be asked
 MIN_VOTES_NAMES = 80      # smaller films still appear in the guess list, so the list gives nothing away
 MAX_PAGES = 500           # TMDB discover stops at page 500 (10,000 films)
@@ -182,33 +183,15 @@ def movieclips_uploads():
     return list(clips.items())
 
 
-def channel_id(name, handles, cache):
-    if cache.get(name):
-        return cache[name]
-    for h in handles:
-        items = yt('channels', part='id', forHandle=h).get('items')
-        if items:
-            cache[name] = items[0]['id']
-            return cache[name]
-    # last resort (100 units, once): search for the channel by name
-    items = yt('search', part='snippet', type='channel', q=name, maxResults=1).get('items')
-    if items:
-        cache[name] = items[0]['snippet']['channelId']
-    return cache.get(name)
-
-
 def anime_uploads():
     """Clip titles from the official anime channels (newest 20,000 uploads each), cached between builds."""
     try:
         cache = json.load(open(CACHE))
     except (OSError, ValueError):
         cache = {}
-    ids, clips = cache.get('anime_channels', {}), cache.get('anime', {})
-    for name, handles in ANIME_CHANNELS:
-        cid = channel_id(name, handles, ids)
-        if not cid:
-            print(f'  {name}: channel not found, skipped')
-            continue
+    ids = dict(ANIME_CHANNELS)
+    clips = cache.get('anime', {}) if cache.get('anime_channels') == ids else {}
+    for name, cid in ANIME_CHANNELS:
         ch = yt('channels', part='contentDetails', id=cid).get('items') or []
         if not ch:
             continue
@@ -225,26 +208,32 @@ NOT_SCENE = re.compile(r'\b(trailer|teaser|opening|ending|episode|ep\.?\s*\d|pre
 
 
 def match_anime(films, uploads):
-    """An anime clip matches a film when its title starts with the film's title and says clip or scene
-    (trailers are left out: their title cards name the film)."""
-    by_title = {}
-    for vid, title in uploads.items():
-        if SCENE_WORDS.search(title) and not NOT_SCENE.search(title):
-            by_title.setdefault(norm(title), []).append(vid)
+    """Match anime clips to films. Two title styles count as a scene:
+      "FILM | Official Clip - scene"  starts with the film and says clip or scene
+      "scene | FILM"                  the part after the last bar is the film
+    Trailers are left out: their title cards name the film. The longest film title wins, so a sequel's
+    clip never lands on the first film; two films with one name are skipped."""
     names = {}
     for f in films:
         n = norm(f['t'])
         if len(n) >= 3:
             names.setdefault(n, []).append(f)
-    for t, vids in by_title.items():
-        hits = [n for n in names if t == n or t.startswith(n + ' ')]
-        if not hits:
+    for vid, title in uploads.items():
+        if NOT_SCENE.search(title):
             continue
-        # the longest title wins, so a sequel's clip never lands on the first film; two films with one name: skip
-        fs = names[max(hits, key=len)]
-        if len(fs) == 1:
-            have = fs[0].setdefault('vids', [])
-            have += [v for v in vids if v not in have]
+        hits = []
+        if SCENE_WORDS.search(title):
+            t = norm(title)
+            hits = [n for n in names if t == n or t.startswith(n + ' ')]
+        if not hits and '|' in title:
+            t = norm(title.rsplit('|', 1)[1])
+            hits = [n for n in names if t == n or t == n + ' i']
+        if hits:
+            fs = names[max(hits, key=len)]
+            if len(fs) == 1:
+                have = fs[0].setdefault('vids', [])
+                if vid not in have:
+                    have.append(vid)
 
 
 def details(fid):
