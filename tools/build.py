@@ -261,7 +261,7 @@ STUDIO_TIERS = [re.compile('^(' + t + r')\b', re.I) for t in (
     # brands with a style of their own
     r'pixar|marvel studios|studio ghibli|walt disney animation|walt disney feature animation|walt disney productions|'
     r'dreamworks animation|illumination|lucasfilm|aardman|laika|blue sky studios|dc studios|dc films|sony pictures animation|'
-    r'madhouse|toei animation|ufotable|comix wave films|mappa|bones|wit studio|production i\.g|studio chizu|trigger',
+    r'madhouse|toei animation|ufotable|comix wave films|mappa$|bones$|wit studio|production i\.g|studio chizu|trigger$',
     # the big studios
     r'warner bros\. pictures|warner bros\.?$|warner bros\. entertainment|warner bros\. animation|universal pictures|paramount pictures|paramount$|'
     r'20th century fox|20th century studios|twentieth century fox|columbia pictures|walt disney pictures|metro-goldwyn-mayer|'
@@ -272,8 +272,11 @@ STUDIO_TIERS = [re.compile('^(' + t + r')\b', re.I) for t in (
     r'the weinstein company|studiocanal|plan b|amblin entertainment|bad robot|happy madison|nickelodeon movies|bbc film|film4|gaumont|toho')]
 
 
-def pick_studio(names):
-    """The most recognisable of a film's companies, or the first one TMDB lists."""
+def pick_studio(names, title=''):
+    """The most recognisable of a film's companies, or the first one TMDB lists.
+    A company named after the film ("The Princess Bride") would give the answer away, so it is left out."""
+    t = norm(title)
+    names = [n for n in names if not t or f' {t} ' not in f' {norm(n)} ']
     for tier in STUDIO_TIERS:
         for n in names:
             if tier.match(n.strip()):
@@ -284,7 +287,7 @@ def pick_studio(names):
 def details(fid):
     """Studio (the most recognisable company TMDB lists) and director(s), for the studio and director clues."""
     d = tmdb(f'/movie/{fid}', append_to_response='credits', language='en-US')
-    studio = pick_studio([c['name'] for c in d.get('production_companies') or [] if c.get('name')])
+    studio = pick_studio([c['name'] for c in d.get('production_companies') or [] if c.get('name')], d.get('title', ''))
     directors = [c['name'] for c in d.get('credits', {}).get('crew', []) if c.get('job') == 'Director']
     return studio, ', '.join(dict.fromkeys(directors))
 
