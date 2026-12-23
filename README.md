@@ -23,7 +23,7 @@ The keys are only used by the build and the clue check; the site itself has no k
 
 `tools/clue_check.py` looks at the frames and clips players see. It runs in GitHub Actions every Monday after the film list build (Actions > Clue check > Run workflow for an extra run): the films of the next 14 Daily 5 days, plus a fifth of all films, so every film is seen in 5 weeks. All clips are checked every time.
 
-- Taken out at once: frames that are too dark, blank, missing, the same picture twice, or that show the film's title; clips that are gone or blocked in Finland.
+- Taken out at once: frames that are too dark, blank, missing, the same picture twice, that show the film's title or the Movieclips end card (often with the poster); clips that are gone or blocked in Finland.
 - Not checked by itself: what happens inside a clip, and frames that give the film away without its title. Picture sheets for a look by eye are on the branch `clue-check` (`report.json`, `daily-*.jpg`, `review-*.jpg`).
 - The list is `tools/bad-frames.json`. By hand: `python3 tools/bad_frames.py add "y:VIDEO:2" "reason"` (or `remove`), then commit it with `movies.json`.
 

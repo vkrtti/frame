@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weekly check of the clues players see: frames (dark, blank, title readable, same picture twice, missing) and clips
+"""Weekly check of the clues players see: frames (dark, blank, title readable, Movieclips end card, same picture twice, missing) and clips
 (removed, not embeddable, blocked in Finland, age-restricted).
 
 Checks the films of the next 14 Daily 5 days, then a share of all films that changes every week (all of them in 5 weeks).
@@ -105,6 +105,11 @@ def read_text(im):
     return words
 
 
+# Movieclips ends its clips with a card of links, often with the film's poster on it. Their small logo alone
+# ("fandango movieclips") is on every scene and doesn't count.
+END_CARD = set('subscribe trailers download app mashups originals click rent watch more clips wanna search related games favorite'.split())
+
+
 def says_title(title, words):
     """The whole title in the picture, also when letters are spread or the words run together."""
     t, said = build.norm(title), ' '.join(words)
@@ -138,6 +143,8 @@ def look(i, title):
     words = read_text(im)
     if says_title(title, words):
         return 'title visible', words, small, dhash(im)
+    if len(END_CARD & set(words)) >= 2 or 'hottrailers' in words:
+        return 'end card', words, small, dhash(im)
     return '', words, small, dhash(im)
 
 
@@ -216,7 +223,7 @@ def main():
                 bad.update(faults)
             else:           # too few good frames: keep what there is, but tell
                 few.append(f'{f[1]} ({f[2]}): {len(good)} good frames')
-                worst = {i: w for i, w in faults.items() if w in ('missing', 'title visible')}
+                worst = {i: w for i, w in faults.items() if w in ('missing', 'title visible', 'end card')}
                 if len([1 for i, *_ in res if i not in worst]) >= SHOWN:
                     new.update(worst)
                     bad.update(worst)
