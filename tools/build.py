@@ -32,6 +32,9 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bad_frames
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TMDB_KEY = os.environ.get('TMDB_KEY', '').strip()
 YT_KEY = os.environ.get('YT_KEY', '').strip()
@@ -336,7 +339,7 @@ def stills(fid):
     bs = [b for b in d.get('backdrops', []) if not b.get('iso_639_1') and b.get('width', 0) >= 1280]
     # best rated first, but stable, so a rebuild keeps the same frames
     bs.sort(key=lambda b: (-b.get('vote_count', 0), -b.get('vote_average', 0), b['file_path']))
-    return [b['file_path'] for b in bs[:8]]
+    return [b['file_path'] for b in bs[:12]]
 
 
 def build_daily(films, path):
@@ -350,7 +353,7 @@ def build_daily(films, path):
     today = dt.datetime.now(dt.timezone(dt.timedelta(hours=2))).date()
     start = dt.date.fromisoformat(old['start']) if old.get('start') else today
     days = old.get('days', [])
-    keep_upto = (today - start).days + 2  # today and tomorrow never change
+    keep_upto = (today - start).days + 15  # today and the next 14 days never change: their clues have been checked
     days = [d for d in days[:max(0, keep_upto)]]
     # replace any film that dropped out of the list (clip removed, etc.) in kept days
     rnd = random.Random(int(hashlib.sha1(start.isoformat().encode()).hexdigest()[:8], 16) + len(days))
@@ -409,6 +412,9 @@ def main():
 
     print('4/5 checking clips (embeddable, not blocked in Finland)')
     ok = check_videos(sorted({v for f in matched for v in f.get('vids', []) + f.get('shorts', [])}))
+    bad = bad_frames.load()  # clues taken out by the weekly clue check
+    for v in [v for v in ok if 'c:' + v in bad and bad['c:' + v] != 'clip gone or blocked']:
+        del ok[v]
     for f in matched:
         f['c'] = ([[v, ok[v]] for v in f.get('vids', []) if ok.get(v, 0) >= MIN_CLIP_S] +
                   [[v, ok[v], 1] for v in f.get('shorts', []) if v in ok])[:CLIPS_PER_FILM]  # third value 1 = vertical short
@@ -418,7 +424,7 @@ def main():
     print('5/5 stills')
     with ThreadPoolExecutor(8) as ex:
         for f, s in zip(matched, ex.map(lambda f: stills(f['id']), matched)):
-            f['f'] = s
+            f['f'] = [p for p in s if 't:' + p not in bad][:8]
     playable = [f for f in matched if len(f['f']) >= MIN_STILLS]
     print(f'  {len(playable)} films have {MIN_STILLS}+ textless stills')
     print('   studios and directors')
@@ -446,6 +452,7 @@ def main():
         'names': names,
     }
     json.dump(out, open(os.path.join(ROOT, 'movies.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    bad_frames.apply(bad)
     print(f'movies.json: {len(playable)} playable films, {len(names)} names')
     build_daily(playable, os.path.join(ROOT, 'daily.json'))
 

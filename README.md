@@ -17,7 +17,15 @@ Name the film from a single frame. Miss or skip and the next clue opens: the stu
 - `TMDB_KEY`: TMDB API key (themoviedb.org → Settings → API)
 - `YT_KEY`: YouTube Data API v3 key (Google Cloud Console → enable YouTube Data API v3 → Credentials → API key)
 
-The keys are only used by the build; the site itself has no keys. Daily days already played (and tomorrow) never change on a rebuild.
+The keys are only used by the build and the clue check; the site itself has no keys. Daily days already played (and the next 14) never change on a rebuild.
+
+## Clue check
+
+`tools/clue_check.py` looks at the frames and clips players see. It runs in GitHub Actions every Monday after the film list build (Actions > Clue check > Run workflow for an extra run): the films of the next 14 Daily 5 days, plus a fifth of all films, so every film is seen in 5 weeks. All clips are checked every time.
+
+- Taken out at once: frames that are too dark, blank, missing, the same picture twice, or that show the film's title; clips that are gone or blocked in Finland.
+- Not checked by itself: what happens inside a clip, and frames that give the film away without its title. Picture sheets for a look by eye are on the branch `clue-check` (`report.json`, `daily-*.jpg`, `review-*.jpg`).
+- The list is `tools/bad-frames.json`. By hand: `python3 tools/bad_frames.py add "y:VIDEO:2" "reason"` (or `remove`), then commit it with `movies.json`.
 
 ## Editing the page
 

@@ -11,6 +11,7 @@ on:
     paths: ['tools/build.py']
 permissions:
   contents: write
+concurrency: film-data
 jobs:
   build:
     runs-on: ubuntu-latest
